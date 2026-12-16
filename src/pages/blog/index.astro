@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostItem from '../../components/PostItem.astro';
+import { site } from '../../site.config';
+import { getPosts, toPostSummary } from '../../lib/content';
+
+const posts = (await getPosts()).map(toPostSummary);
+const postCountLabel = posts.length === 1 ? '1 post' : `${posts.length} posts`;
+---
+
+<BaseLayout title={`Blog — ${site.name}`} description="Essays, technical notes, and reading logs.">
+  <div class="container page-stack">
+    <header class="page-header">
+      <h1 class="page-header__title">Blog</h1>
+      <p class="page-header__desc">Essays, technical notes, and reading logs.</p>
+      <div class="page-header__meta">
+        <span>{postCountLabel}</span>
+        <span aria-hidden="true">·</span>
+        <a href="/tags/">Browse by tag</a>
+      </div>
+    </header>
+
+    {posts.length > 0 ? (
+      <ul class="post-list">
+        {posts.map((post) => (
+          <li>
+            <PostItem post={post} headingLevel={2} />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="empty-state">No posts published yet.</p>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .empty-state {
+    color: var(--color-text-muted);
+  }
+</style>

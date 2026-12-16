@@ -1,0 +1,92 @@
+---
+import FormattedDate from './FormattedDate.astro';
+import TagList from './TagList.astro';
+import type { PostSummary } from '../types';
+
+interface Props {
+  post: PostSummary;
+  headingLevel?: 2 | 3;
+}
+
+const { post, headingLevel = 2 } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const postHref = `/blog/${post.slug}/`;
+---
+
+<article class="post-item">
+  <div class="post-item__date">
+    <FormattedDate date={post.pubDate} />
+  </div>
+
+  <div class="post-item__body">
+    <Heading class="post-item__title">
+      <a href={postHref}>{post.title}</a>
+    </Heading>
+
+    <p class="post-item__desc">{post.description}</p>
+
+    {post.tags.length > 0 && (
+      <div class="post-item__tags">
+        <TagList tags={post.tags} size="sm" />
+      </div>
+    )}
+  </div>
+</article>
+
+<style>
+  .post-item {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+
+  @media (min-width: 48rem) {
+    .post-item {
+      grid-template-columns: var(--width-date-col) minmax(0, 1fr);
+      column-gap: var(--space-6);
+      align-items: baseline;
+    }
+  }
+
+  .post-item__date {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  .post-item__body {
+    min-width: 0;
+  }
+
+  .post-item__title {
+    font-size: var(--text-lg);
+    font-weight: 650;
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-heading);
+    text-wrap: balance;
+  }
+
+  .post-item__title a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .post-item__title a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: var(--underline-offset);
+  }
+
+  .post-item__desc {
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    line-height: var(--leading-body);
+    color: var(--color-text-muted);
+    max-width: var(--width-prose);
+    text-wrap: pretty;
+  }
+
+  .post-item__tags {
+    margin-top: var(--space-3);
+  }
+</style>

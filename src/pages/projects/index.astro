@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { site } from '../../site.config';
+import { getProjects, toProjectSummary } from '../../lib/content';
+
+const projects = (await getProjects()).map(toProjectSummary);
+---
+
+<BaseLayout title={`Projects — ${site.name}`} description="Things I have built, studied, or am still tinkering with.">
+  <div class="container page-stack">
+    <header class="page-header">
+      <h1 class="page-header__title">Projects</h1>
+      <p class="page-header__desc">Things I have built, studied, or am still tinkering with.</p>
+    </header>
+
+    {projects.length > 0 ? (
+      <ul class="project-grid">
+        {projects.map((project) => (
+          <li>
+            <ProjectCard project={project} headingLevel={2} />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="empty-state">No projects listed yet.</p>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .empty-state {
+    color: var(--color-text-muted);
+  }
+</style>

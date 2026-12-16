@@ -1,0 +1,110 @@
+/* Design tokens — Light mode default + automatic dark mode via prefers-color-scheme */
+:root {
+  /* Semantic colors — Light mode */
+  --color-bg: #fcfcfb;
+  --color-surface: #f4f4f1;
+  --color-surface-subtle: #efefeb;
+  --color-text: #18181b;
+  --color-text-muted: #52525b;
+  --color-border: #e4e4e0;
+  --color-border-strong: #d4d4ce;
+
+  /* Accent color — Option A (Default): Deep Cobalt
+     Light contrast vs --color-bg (#fcfcfb): 6.53:1 (WCAG AA)
+     Light contrast vs --color-surface (#f4f4f1): 6.08:1 (WCAG AA)
+     Alternative B (Pine Teal):       #0f766e / hover #115e59 (5.33:1 vs bg)
+     Alternative C (Terracotta Clay): #b44318 / hover #923511 (5.45:1 vs bg) */
+  --color-accent: #1d4ed8;
+  --color-accent-hover: #1e40af;
+  --color-accent-contrast: #ffffff;
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 10%, transparent);
+
+  /* Code block fallback surface */
+  --color-code-bg: #f6f6f3;
+  --color-code-border: #e4e4e0;
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  --text-xs: 0.8125rem;   /* 13px */
+  --text-sm: 0.9375rem;   /* 15px */
+  --text-base: 1.0625rem; /* 17px */
+  --text-lg: 1.25rem;     /* 20px */
+  --text-xl: 1.5rem;      /* 24px */
+  --text-2xl: 1.875rem;   /* 30px */
+  --text-3xl: 2.25rem;    /* 36px */
+
+  --leading-tight: 1.25;
+  --leading-snug: 1.4;
+  --leading-body: 1.65;
+  --leading-code: 1.55;
+  --leading-chip: 1.2;
+
+  --tracking-heading: -0.015em;
+  --tracking-eyebrow: 0.06em;
+
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Layout widths */
+  --width-container: 64rem;
+  --width-prose: 68ch;
+  --width-card-min: 20rem;
+  --width-date-col: 8.5rem;
+  --width-meta-min: 11rem;
+
+  /* Borders, outlines & icons */
+  --border-width: 1px;
+  --border-width-accent: 2px;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 3px;
+  --underline-thickness: 1px;
+  --underline-offset: 0.2em;
+  --size-icon: 1em;
+
+  /* Border radii */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-full: 9999px;
+
+  /* Motion */
+  --transition-fast: 140ms ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Semantic colors — Dark mode */
+    --color-bg: #111214;
+    --color-surface: #1a1c20;
+    --color-surface-subtle: #21242a;
+    --color-text: #ecece9;
+    --color-text-muted: #a1a1aa;
+    --color-border: #2a2d34;
+    --color-border-strong: #3b3f49;
+
+    /* Accent color — Option A (Default): Cobalt Light
+       Dark contrast vs --color-bg (#111214): 7.38:1 (WCAG AAA)
+       Dark contrast vs --color-surface (#1a1c20): 6.72:1 (WCAG AA)
+       Alternative B (Pine Teal):       #2dd4bf / hover #5eead4 (10.07:1 vs bg)
+       Alternative C (Terracotta Clay): #f08a5d / hover #f6ad89 (7.59:1 vs bg) */
+    --color-accent: #60a5fa;
+    --color-accent-hover: #93c5fd;
+    --color-accent-contrast: #111214;
+    --color-accent-soft: color-mix(in srgb, var(--color-accent) 14%, transparent);
+
+    /* Code block fallback surface */
+    --color-code-bg: #17191d;
+    --color-code-border: #2a2d34;
+  }
+}

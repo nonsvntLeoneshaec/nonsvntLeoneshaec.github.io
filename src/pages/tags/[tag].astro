@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import PostItem from '../../components/PostItem.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { site } from '../../site.config';
+import { getPosts, getProjects, toPostSummary, toProjectSummary } from '../../lib/content';
+import { collectTags, tagSlug, type TagInfo } from '../../lib/tags';
+
+export async function getStaticPaths() {
+  const [posts, projects] = await Promise.all([getPosts(), getProjects()]);
+  const tags = collectTags(
+    posts.map((p) => p.data.tags),
+    projects.map((p) => p.data.tags),
+  );
+  return tags.map((tag) => ({
+    params: { tag: tag.slug },
+    props: {
+      tag,
+      posts: posts.filter((p) => p.data.tags.some((t) => tagSlug(t) === tag.slug)).map(toPostSummary),
+      projects: projects
+        .filter((p) => p.data.tags.some((t) => tagSlug(t) === tag.slug))
+        .map(toProjectSummary),
+    },
+  }));
+}
+
+const { tag, posts, projects } = Astro.props as {
+  tag: TagInfo;
+  posts: ReturnType<typeof toPostSummary>[];
+  projects: ReturnType<typeof toProjectSummary>[];
+};
+const tagLabel = tag.label;
+
+const countParts: string[] = [];
+if (posts.length > 0) countParts.push(posts.length === 1 ? '1 post' : `${posts.length} posts`);
+if (projects.length > 0) countParts.push(projects.length === 1 ? '1 project' : `${projects.length} projects`);
+const countSummary = countParts.join(' · ');
+---
+
+<BaseLayout title={`Tag: ${tagLabel} — ${site.name}`} description={`Posts and projects tagged with ${tagLabel}.`}>
+  <div class="container page-stack">
+    <header class="page-header">
+      <p class="page-header__eyebrow">Tag</p>
+      <h1 class="page-header__title">{tagLabel}</h1>
+      <div class="page-header__meta">
+        {countSummary && (
+          <>
+            <span>{countSummary}</span>
+            <span aria-hidden="true">·</span>
+          </>
+        )}
+        <a href="/tags/">All tags</a>
+      </div>
+    </header>
+
+    {posts.length > 0 && (
+      <section aria-label="Posts">
+        <SectionHeading title="Posts" />
+        <ul class="post-list">
+          {posts.map((post) => (
+            <li>
+              <PostItem post={post} headingLevel={3} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {projects.length > 0 && (
+      <section aria-label="Projects">
+        <SectionHeading title="Projects" />
+        <ul class="project-grid">
+          {projects.map((project) => (
+            <li>
+              <ProjectCard project={project} headingLevel={3} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+</BaseLayout>

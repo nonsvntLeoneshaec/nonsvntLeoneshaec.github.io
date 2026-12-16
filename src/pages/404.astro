@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site.config';
+---
+
+<BaseLayout title={`Page not found — ${site.name}`} description="This page does not exist.">
+  <div class="container page-stack">
+    <header class="page-header">
+      <p class="page-header__eyebrow">404</p>
+      <h1 class="page-header__title">Page not found</h1>
+      <p class="page-header__desc">
+        The page you were looking for does not exist or has moved. Try the <a href="/">home page</a>,
+        the <a href="/blog/">blog</a>, or the <a href="/projects/">projects</a>.
+      </p>
+    </header>
+  </div>
+</BaseLayout>

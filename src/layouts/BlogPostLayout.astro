@@ -1,0 +1,244 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import BaseLayout from './BaseLayout.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import TagList from '../components/TagList.astro';
+import Prose from '../components/Prose.astro';
+import { site } from '../site.config';
+import type { PostSummary } from '../types';
+
+interface Props {
+  post: PostSummary;
+  heroImage?: ImageMetadata;
+  heroImageAlt?: string;
+  headings: { depth: number; slug: string; text: string }[];
+}
+
+const { post, heroImage, heroImageAlt, headings } = Astro.props;
+
+const tocHeadings = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const showToc = tocHeadings.length >= 3;
+const pageTitle = `${post.title} — ${site.name}`;
+---
+
+<BaseLayout title={pageTitle} description={post.description} image={heroImage?.src}>
+  <div class="container">
+    <article class="article-shell">
+      <header class="article-header">
+        <h1 class="article-header__title">{post.title}</h1>
+
+        <div class="article-header__dates">
+          <span>
+            Published <FormattedDate date={post.pubDate} />
+          </span>
+          {post.updatedDate && (
+            <span>
+              Updated <FormattedDate date={post.updatedDate} />
+            </span>
+          )}
+        </div>
+
+        {post.tags.length > 0 && (
+          <div class="article-header__tags">
+            <TagList tags={post.tags} size="md" />
+          </div>
+        )}
+      </header>
+
+      {heroImage && (
+        <div class="article-hero">
+          <Image
+            src={heroImage}
+            alt={heroImageAlt ?? ''}
+            loading="eager"
+            fetchpriority="high"
+            class="article-hero__img"
+          />
+        </div>
+      )}
+
+      {showToc && (
+        <details class="toc">
+          <summary>Table of contents</summary>
+          <nav aria-label="Table of contents">
+            <ol>
+              {tocHeadings.map((heading) => (
+                <li class:list={{ 'toc__item--h3': heading.depth === 3 }}>
+                  <a href={`#${heading.slug}`}>{heading.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </details>
+      )}
+
+      <div class="article-body">
+        <Prose>
+          <slot />
+        </Prose>
+      </div>
+
+      <nav class="back-link-bar" aria-label="Post navigation">
+        <a class="back-link" href="/blog/">
+          <svg
+            class="back-link__icon"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+          >
+            <path d="M12.5 8h-9m0 0L7 4.5M3.5 8 7 11.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          All posts
+        </a>
+      </nav>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .article-shell {
+    max-width: var(--width-prose);
+  }
+
+  .article-header {
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .article-header__title {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-heading);
+    text-wrap: balance;
+  }
+
+  @media (min-width: 48rem) {
+    .article-header__title {
+      font-size: var(--text-3xl);
+    }
+  }
+
+  .article-header__dates {
+    margin-top: var(--space-3);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .article-header__tags {
+    margin-top: var(--space-4);
+  }
+
+  .article-hero {
+    margin-top: var(--space-6);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+  }
+
+  .article-hero__img {
+    width: 100%;
+    height: auto;
+  }
+
+  .toc {
+    margin-top: var(--space-6);
+    padding: var(--space-4) var(--space-5);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+  }
+
+  .toc summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--color-text);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .toc summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .toc summary::after {
+    content: "Show";
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  .toc[open] summary::after {
+    content: "Hide";
+  }
+
+  .toc[open] summary {
+    margin-bottom: var(--space-3);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .toc__item--h3 {
+    padding-left: var(--space-4);
+  }
+
+  .toc a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .toc a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  .article-body {
+    margin-top: var(--space-8);
+  }
+
+  .back-link-bar {
+    margin-top: var(--space-12);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  .back-link__icon {
+    width: var(--size-icon);
+    height: var(--size-icon);
+    flex-shrink: 0;
+  }
+</style>

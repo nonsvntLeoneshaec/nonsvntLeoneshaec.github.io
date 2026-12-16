@@ -1,0 +1,9 @@
+---
+// The About text lives in src/content/about.md — edit that file, not this one.
+import PageLayout from '../layouts/PageLayout.astro';
+import { Content, frontmatter } from '../content/about.md';
+---
+
+<PageLayout title={frontmatter.title} description={frontmatter.description}>
+  <Content />
+</PageLayout>
