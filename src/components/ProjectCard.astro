@@ -11,30 +11,30 @@ interface Props {
 const { project, headingLevel = 2 } = Astro.props;
 const Heading = `h${headingLevel}` as 'h2' | 'h3';
 const projectHref = `/projects/${project.slug}/`;
-const hasMeta = Boolean(project.period || project.role || project.status);
+const hasMeta = Boolean(project.period || project.role);
 const hasFooter = project.tags.length > 0 || project.links.length > 0;
 ---
 
-<article class:list={['project-card', { 'project-card--no-cover': !project.cover }]}>
-  {project.cover && (
-    <div class="project-card__media">
-      <Image
-        src={project.cover}
-        alt={project.coverAlt ?? ''}
-        loading="lazy"
-        class="project-card__img"
-      />
-    </div>
-  )}
+<article class="project-card">
+  <div class="project-card__media">
+    {project.cover ? (
+      <Image src={project.cover} alt={project.coverAlt ?? ''} loading="lazy" class="project-card__img" />
+    ) : (
+      <div class="project-card__art" aria-hidden="true"></div>
+    )}
+    {project.status && (
+      <span class="project-card__status">
+        <span class="project-card__pulse" aria-hidden="true"></span>
+        {project.status}
+      </span>
+    )}
+  </div>
 
   <div class="project-card__content">
     {hasMeta && (
       <div class="project-card__meta">
-        {project.status && <span class="project-card__status">{project.status}</span>}
         {project.period && <span>{project.period}</span>}
-        {project.period && project.role && (
-          <span class="project-card__dot" aria-hidden="true">·</span>
-        )}
+        {project.period && project.role && <span class="project-card__dot" aria-hidden="true">·</span>}
         {project.role && <span>{project.role}</span>}
       </div>
     )}
@@ -54,14 +54,7 @@ const hasFooter = project.tags.length > 0 || project.links.length > 0;
             {project.links.map((link) => (
               <a href={link.url}>
                 {link.label}
-                <svg
-                  class="project-card__icon"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  aria-hidden="true"
-                >
+                <svg class="project-card__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                   <path d="M5 11 11 5m0 0H6m5 0v5" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
               </a>
@@ -75,6 +68,8 @@ const hasFooter = project.tags.length > 0 || project.links.length > 0;
 
 <style>
   .project-card {
+    --c: var(--item-color, var(--color-accent));
+    position: relative;
     width: 100%;
     display: flex;
     flex-direction: column;
@@ -82,35 +77,104 @@ const hasFooter = project.tags.length > 0 || project.links.length > 0;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     overflow: hidden;
-    transition: border-color var(--transition-fast);
+    transition:
+      transform var(--transition-lift),
+      box-shadow var(--transition-lift),
+      border-color var(--transition-fast);
   }
 
-  .project-card:hover {
-    border-color: var(--color-border-strong);
-  }
-
-  .project-card--no-cover {
-    border-top: var(--border-width-accent) solid var(--color-border-strong);
+  .project-card:hover,
+  .project-card:focus-within {
+    transform: translateY(-6px);
+    border-color: color-mix(in srgb, var(--c) 55%, var(--color-border));
+    box-shadow: 0 26px 50px -28px color-mix(in srgb, var(--c) 75%, transparent);
   }
 
   .project-card__media {
-    aspect-ratio: 16 / 9;
+    position: relative;
+    aspect-ratio: 16 / 8;
     overflow: hidden;
-    background-color: var(--color-surface);
-    border-bottom: 1px solid var(--color-border);
+    background-color: color-mix(in srgb, var(--c) 10%, var(--color-surface));
+    border-bottom: 4px solid var(--c);
   }
 
   .project-card__img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .project-card:hover .project-card__img,
+  .project-card:hover .project-card__art {
+    transform: scale(1.05);
+  }
+
+  /* No cover image: a Mondrian composition with rings, in the card's own color */
+  .project-card__art {
+    position: absolute;
+    inset: 0;
+    transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    background:
+      repeating-radial-gradient(circle at 78% 46%, color-mix(in srgb, var(--c) 55%, transparent) 0 2px, transparent 2px 15px),
+      linear-gradient(var(--c), var(--c)) 8% 22% / 20% 38% no-repeat,
+      linear-gradient(var(--hero-3), var(--hero-3)) 31% 80% / 13% 34% no-repeat,
+      linear-gradient(color-mix(in srgb, var(--hero-2) 85%, transparent), color-mix(in srgb, var(--hero-2) 85%, transparent)) 46% 18% / 15% 26% no-repeat,
+      linear-gradient(color-mix(in srgb, var(--c) 60%, transparent), color-mix(in srgb, var(--c) 60%, transparent)) 64% 72% / 24% 44% no-repeat,
+      linear-gradient(var(--hero-4), var(--hero-4)) 94% 12% / 9% 30% no-repeat,
+      linear-gradient(135deg, color-mix(in srgb, var(--c) 18%, var(--color-surface)), var(--color-surface));
+  }
+
+  .project-grid > li:nth-child(even) .project-card__art {
+    scale: -1 1;
+  }
+
+  .project-card__status {
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-3);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-text);
+    background-color: color-mix(in srgb, var(--color-bg) 88%, transparent);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+    border-radius: var(--radius-full);
+  }
+
+  /* slow "live" pulse: one cycle every 2.4 s, well under the 3-flashes-per-second limit */
+  .project-card__pulse {
+    position: relative;
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 50%;
+    background: var(--c);
+  }
+
+  .project-card__pulse::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--c);
+    animation: status-pulse 2.4s ease-out infinite;
+  }
+
+  @keyframes status-pulse {
+    from { transform: scale(1); opacity: 0.6; }
+    to { transform: scale(3); opacity: 0; }
   }
 
   .project-card__content {
     display: flex;
     flex-direction: column;
     flex: 1;
-    padding: var(--space-5);
+    padding: var(--space-5) var(--space-6) var(--space-6);
     gap: var(--space-3);
   }
 
@@ -120,29 +184,22 @@ const hasFooter = project.tags.length > 0 || project.links.length > 0;
     align-items: center;
     gap: var(--space-2);
     font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-eyebrow);
     color: var(--color-text-muted);
     font-variant-numeric: tabular-nums;
   }
 
-  /* Added by Claude (not in the Gemini handoff): progress label for ongoing research. */
-  .project-card__status {
-    font-weight: 600;
-    color: var(--color-accent);
-    background-color: var(--color-accent-soft);
-    border-radius: var(--radius-full);
-    padding: 0 var(--space-2);
-    line-height: var(--leading-snug);
-  }
-
   .project-card__dot {
-    color: var(--color-border-strong);
+    color: var(--c);
   }
 
   .project-card__title {
-    font-size: var(--text-lg);
-    font-weight: 650;
-    line-height: var(--leading-snug);
-    letter-spacing: var(--tracking-heading);
+    font-size: var(--text-xl);
+    font-weight: 800;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
@@ -151,10 +208,11 @@ const hasFooter = project.tags.length > 0 || project.links.length > 0;
     text-decoration: none;
   }
 
-  .project-card__title a:hover {
-    color: var(--color-accent);
-    text-decoration: underline;
-    text-underline-offset: var(--underline-offset);
+  /* whole card clickable through the title link */
+  .project-card__title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
   }
 
   .project-card__summary {
@@ -165,6 +223,8 @@ const hasFooter = project.tags.length > 0 || project.links.length > 0;
   }
 
   .project-card__footer {
+    position: relative; /* tag and external links sit above the card link */
+    z-index: 1;
     margin-top: auto;
     padding-top: var(--space-3);
     display: flex;
@@ -177,7 +237,7 @@ const hasFooter = project.tags.length > 0 || project.links.length > 0;
     flex-wrap: wrap;
     gap: var(--space-3);
     font-size: var(--text-xs);
-    font-weight: 500;
+    font-weight: 700;
   }
 
   .project-card__links a {

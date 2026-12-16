@@ -192,3 +192,136 @@ a:hover {
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+/* =====================================================================
+   Round 2 flair (Claude, 2026-12-16): palette glow, gradient titles,
+   Mondrian stripes. Text colors stay on the AA-checked tokens.
+   ===================================================================== */
+body {
+  background-image:
+    radial-gradient(60rem 40rem at 110% -10%, var(--glow-1), transparent 60%),
+    radial-gradient(50rem 36rem at -15% 40%, var(--glow-2), transparent 60%),
+    radial-gradient(44rem 32rem at 100% 95%, var(--glow-3), transparent 60%);
+  background-attachment: fixed;
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--hero-3) 45%, transparent);
+  color: var(--color-text);
+}
+
+/* Large gradient display text (≥ 24px bold, so 3:1 contrast is enough; every stop passes) */
+.text-gradient {
+  background: var(--gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.stripe-rule {
+  height: var(--stripe-height);
+  background: var(--gradient-stripe);
+  border-radius: var(--radius-full);
+}
+
+/* Page headers on list pages: gradient title, rings on the right, stripe underneath */
+.page-header {
+  position: relative;
+  max-width: none;
+  padding-block: var(--space-4) var(--space-8);
+  border-bottom: 0;
+  isolation: isolate;
+}
+
+.page-header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: 0;
+  width: min(22rem, 60vw);
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  background: repeating-radial-gradient(
+    circle at center,
+    color-mix(in srgb, var(--hero-5) 28%, transparent) 0 1.5px,
+    transparent 1.5px 16px
+  );
+  mask-image: radial-gradient(circle, #000 25%, transparent 70%);
+  pointer-events: none;
+}
+
+.page-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(100%, var(--width-prose));
+  height: var(--stripe-height);
+  background: var(--gradient-stripe);
+  border-radius: var(--radius-full);
+}
+
+.page-header > * {
+  max-width: var(--width-prose);
+}
+
+.page-header__title {
+  font-size: clamp(var(--text-3xl), 6vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  background: var(--gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.08em;
+}
+
+@media (min-width: 48rem) {
+  .page-header__title {
+    font-size: clamp(var(--text-3xl), 6vw, 3.5rem);
+  }
+}
+
+.page-header__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.page-header__eyebrow::before {
+  content: "";
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 2px;
+  background: var(--gradient-stripe);
+}
+
+/* Lists: each row / card picks a palette color in turn */
+.post-list > li:nth-child(5n + 1),
+.project-grid > li:nth-child(5n + 1) { --item-color: var(--hero-1); }
+.post-list > li:nth-child(5n + 2),
+.project-grid > li:nth-child(5n + 2) { --item-color: var(--hero-2); }
+.post-list > li:nth-child(5n + 3),
+.project-grid > li:nth-child(5n + 3) { --item-color: var(--hero-5); }
+.post-list > li:nth-child(5n + 4),
+.project-grid > li:nth-child(5n + 4) { --item-color: var(--hero-4); }
+.post-list > li:nth-child(5n + 5),
+.project-grid > li:nth-child(5n + 5) { --item-color: var(--hero-3); }
+
+.post-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.post-list > li,
+.post-list > li:first-child,
+.post-list > li:last-child {
+  padding: 0;
+  border-bottom: 0;
+}
+
+.project-grid {
+  gap: var(--space-8);
+}

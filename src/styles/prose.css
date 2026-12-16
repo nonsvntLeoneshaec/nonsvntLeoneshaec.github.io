@@ -361,3 +361,92 @@
   margin-left: var(--space-1);
   text-decoration: none;
 }
+
+/* =====================================================================
+   Round 2 flair for article bodies (Claude, 2026-12-16).
+   Decoration only: body text color, size and spacing are unchanged.
+   ===================================================================== */
+.prose a {
+  text-decoration-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  text-decoration-thickness: 2px;
+  transition: background-color var(--transition-fast), text-decoration-color var(--transition-fast);
+}
+
+.prose a:hover {
+  text-decoration-color: var(--color-accent);
+  background-color: var(--color-accent-soft);
+  border-radius: 2px;
+}
+
+.prose h2 {
+  position: relative;
+  padding-left: 1.1em;
+  border-bottom: 2px solid;
+  border-image: linear-gradient(to right, var(--hero-1), var(--hero-5) 40%, var(--color-border) 75%) 1;
+}
+
+.prose h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.22em;
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 3px;
+  background:
+    linear-gradient(var(--hero-3), var(--hero-3)) 0 0 / 55% 45% no-repeat,
+    linear-gradient(var(--hero-2), var(--hero-2)) 100% 0 / 40% 45% no-repeat,
+    linear-gradient(var(--hero-1), var(--hero-1)) 0 100% / 55% 50% no-repeat,
+    linear-gradient(var(--hero-5), var(--hero-5)) 100% 100% / 40% 50% no-repeat;
+}
+
+.prose h3::before {
+  content: "";
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  margin-right: 0.5em;
+  vertical-align: 0.12em;
+  border-radius: 50%;
+  background: var(--hero-5);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--hero-5) 25%, transparent);
+}
+
+.prose ul > li::marker {
+  color: var(--hero-1);
+}
+
+.prose ol > li::marker {
+  color: var(--hero-5);
+  font-weight: 700;
+}
+
+.prose blockquote {
+  border-left: 4px solid;
+  border-image: linear-gradient(to bottom, var(--hero-1), var(--hero-5), var(--hero-2)) 1;
+  background: linear-gradient(to right, color-mix(in srgb, var(--hero-5) 8%, transparent), transparent 80%);
+}
+
+.prose :not(pre) > code {
+  background-color: color-mix(in srgb, var(--hero-5) 12%, var(--color-bg));
+  border-color: color-mix(in srgb, var(--hero-5) 30%, transparent);
+}
+
+/* stripe along the top edge of code blocks (background-image, so the rounded corners stay) */
+.prose pre {
+  background-image: var(--gradient-stripe);
+  background-size: 100% 3px;
+  background-repeat: no-repeat;
+  background-position: top;
+}
+
+.prose th {
+  background-color: color-mix(in srgb, var(--hero-1) 8%, var(--color-surface));
+}
+
+.prose hr {
+  height: var(--stripe-height);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--gradient-stripe);
+}

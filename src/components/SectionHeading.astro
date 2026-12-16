@@ -9,18 +9,14 @@ const { title, href, linkLabel = 'View all' } = Astro.props;
 ---
 
 <div class="section-heading">
-  <h2 class="section-heading__title">{title}</h2>
+  <h2 class="section-heading__title">
+    <span class="section-heading__mark" aria-hidden="true"></span>
+    {title}
+  </h2>
   {href && (
     <a class="section-heading__link" href={href}>
       {linkLabel}
-      <svg
-        class="section-heading__icon"
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        aria-hidden="true"
-      >
+      <svg class="section-heading__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
         <path d="M3.5 8h9m0 0-3.5-3.5M12.5 8 9 11.5" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
     </a>
@@ -29,40 +25,75 @@ const { title, href, linkLabel = 'View all' } = Astro.props;
 
 <style>
   .section-heading {
+    position: relative;
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: var(--space-4);
-    padding-bottom: var(--space-3);
+    padding-bottom: var(--space-4);
     margin-bottom: var(--space-6);
-    border-bottom: 1px solid var(--color-border);
+  }
+
+  .section-heading::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(to right, var(--hero-1), var(--hero-5) 35%, var(--color-border) 70%);
   }
 
   .section-heading__title {
-    font-size: var(--text-lg);
-    font-weight: 650;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-xl);
+    font-weight: 800;
     line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-heading);
+    letter-spacing: -0.02em;
     color: var(--color-text);
   }
 
+  .section-heading__mark {
+    flex-shrink: 0;
+    width: 0.8em;
+    height: 0.8em;
+    border-radius: 3px;
+    background:
+      linear-gradient(var(--hero-3), var(--hero-3)) 0 0 / 55% 45% no-repeat,
+      linear-gradient(var(--hero-2), var(--hero-2)) 100% 0 / 40% 45% no-repeat,
+      linear-gradient(var(--hero-1), var(--hero-1)) 0 100% / 55% 50% no-repeat,
+      linear-gradient(var(--hero-5), var(--hero-5)) 100% 100% / 40% 50% no-repeat;
+  }
+
   .section-heading__link {
-    font-size: var(--text-sm);
-    font-weight: 500;
-    text-decoration: none;
-    white-space: nowrap;
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-soft);
+    transition: background-color var(--transition-fast);
   }
 
   .section-heading__link:hover {
-    text-decoration: underline;
+    background-color: color-mix(in srgb, var(--color-accent) 20%, transparent);
   }
 
   .section-heading__icon {
     width: var(--size-icon);
     height: var(--size-icon);
     flex-shrink: 0;
+    transition: transform var(--transition-fast);
+  }
+
+  .section-heading__link:hover .section-heading__icon {
+    transform: translateX(3px);
   }
 </style>

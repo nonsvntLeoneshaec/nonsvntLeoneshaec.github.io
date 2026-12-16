@@ -26,7 +26,7 @@ const pageTitle = `${post.title} — ${site.name}`;
   <div class="container">
     <article class="article-shell">
       <header class="article-header">
-        <h1 class="article-header__title">{post.title}</h1>
+        <h1 class="article-header__title text-gradient">{post.title}</h1>
 
         <div class="article-header__dates">
           <span>
@@ -105,12 +105,14 @@ const pageTitle = `${post.title} — ${site.name}`;
 
   .article-header {
     padding-bottom: var(--space-6);
-    border-bottom: 1px solid var(--color-border);
+    border-bottom: var(--stripe-height) solid;
+    border-image: var(--gradient-stripe) 1;
   }
 
   .article-header__title {
     font-size: var(--text-2xl);
-    font-weight: 700;
+    font-weight: 800;
+    padding-bottom: 0.08em;
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-heading);
     text-wrap: balance;
@@ -118,7 +120,7 @@ const pageTitle = `${post.title} — ${site.name}`;
 
   @media (min-width: 48rem) {
     .article-header__title {
-      font-size: var(--text-3xl);
+      font-size: clamp(var(--text-3xl), 5vw, 3rem);
     }
   }
 

@@ -19,6 +19,13 @@
   --color-accent-contrast: #ffffff;
   --color-accent-soft: color-mix(in srgb, var(--color-accent) 10%, transparent);
 
+  /* Hero animation palette (read by src/components/hero/hero-canvas.ts) — added by Claude */
+  --hero-1: #2563eb;
+  --hero-2: #e11d48;
+  --hero-3: #f59e0b;
+  --hero-4: #10b981;
+  --hero-5: #8b5cf6;
+
   /* Code block fallback surface */
   --color-code-bg: #f6f6f3;
   --color-code-border: #e4e4e0;
@@ -103,8 +110,33 @@
     --color-accent-contrast: #111214;
     --color-accent-soft: color-mix(in srgb, var(--color-accent) 14%, transparent);
 
+    --hero-1: #3b82f6;
+    --hero-2: #f43f5e;
+    --hero-3: #fbbf24;
+    --hero-4: #34d399;
+    --hero-5: #a78bfa;
+
     /* Code block fallback surface */
     --color-code-bg: #17191d;
     --color-code-border: #2a2d34;
   }
+}
+
+/* ---- Round 2 "flair" tokens (Claude, 2026-12-16): built from the hero palette ---- */
+:root {
+  --gradient-brand: linear-gradient(100deg, var(--hero-1) 0%, var(--hero-5) 50%, var(--hero-2) 100%);
+  --gradient-stripe: linear-gradient(
+    to right,
+    var(--hero-1) 0 26%,
+    var(--hero-3) 26% 37%,
+    var(--hero-2) 37% 58%,
+    var(--hero-4) 58% 71%,
+    var(--hero-5) 71% 100%
+  );
+  --stripe-height: 4px;
+  --glow-1: color-mix(in srgb, var(--hero-5) 10%, transparent);
+  --glow-2: color-mix(in srgb, var(--hero-1) 8%, transparent);
+  --glow-3: color-mix(in srgb, var(--hero-2) 7%, transparent);
+  --shadow-lift: 0 18px 40px -22px color-mix(in srgb, var(--item-color, var(--color-accent)) 55%, transparent);
+  --transition-lift: 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }

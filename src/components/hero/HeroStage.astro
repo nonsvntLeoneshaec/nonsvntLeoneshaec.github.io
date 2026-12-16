@@ -1,0 +1,159 @@
+---
+/**
+ * Full-width hero with the generative animation behind the intro text and a sound toggle.
+ * Owned by Claude (see CLAUDE.md). Designers: restyle through the CSS custom properties
+ * (--hero-1 … --hero-5, --color-*) and the .hero-stage* classes, but keep the data-* hooks.
+ */
+import { SCENE_NAMES } from './hero-canvas';
+---
+
+<section class="hero-stage" aria-label="Introduction">
+  <canvas class="hero-stage__canvas" aria-hidden="true"></canvas>
+  <div class="hero-stage__scrim" aria-hidden="true"></div>
+
+  <div class="container hero-stage__content">
+    <slot />
+
+    <div class="hero-stage__controls">
+      <button type="button" class="hero-stage__sound" aria-pressed="false" data-sound-toggle>
+        <svg class="hero-stage__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M2.5 6h2.5l3.5-3v10l-3.5-3H2.5z" stroke-linejoin="round" />
+          <path class="hero-stage__waves" d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.8a6 6 0 0 1 0 8.4" stroke-linecap="round" />
+        </svg>
+        <span data-label>Play sound</span>
+      </button>
+      <p class="hero-stage__caption">
+        Now showing: <span data-scene-label>{SCENE_NAMES[0]}</span>{" "}
+        <span class="hero-stage__hint">— the three themes of my research, drawn and scored live in code.</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startHero, HERO_EVENT, SCENE_NAMES, type HeroEventDetail } from './hero-canvas';
+  import { setupSound } from './hero-audio';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('.hero-stage__canvas');
+  const button = document.querySelector<HTMLButtonElement>('[data-sound-toggle]');
+  const sceneLabel = document.querySelector<HTMLElement>('[data-scene-label]');
+
+  if (canvas) startHero(canvas);
+  if (button) setupSound(button);
+  if (sceneLabel) {
+    window.addEventListener(HERO_EVENT, (event) => {
+      const detail = (event as CustomEvent<HeroEventDetail>).detail;
+      if (detail.kind === 'scene' && detail.scene !== undefined) {
+        sceneLabel.textContent = SCENE_NAMES[detail.scene] ?? '';
+      }
+    });
+  }
+</script>
+
+<style>
+  .hero-stage {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: clamp(26rem, 72vh, 42rem);
+    display: flex;
+    align-items: center;
+    margin-top: calc(-1 * var(--space-10));
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  @media (min-width: 48rem) {
+    .hero-stage {
+      margin-top: calc(-1 * var(--space-12));
+    }
+  }
+
+  .hero-stage__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+  }
+
+  /* keeps the text readable over the animation */
+  .hero-stage__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-bg) 82%, transparent) 0%,
+      color-mix(in srgb, var(--color-bg) 55%, transparent) 55%,
+      color-mix(in srgb, var(--color-bg) 90%, transparent) 100%
+    );
+  }
+
+  @media (min-width: 45rem) {
+    .hero-stage__scrim {
+      background: linear-gradient(
+        to right,
+        color-mix(in srgb, var(--color-bg) 92%, transparent) 0%,
+        color-mix(in srgb, var(--color-bg) 70%, transparent) 42%,
+        transparent 70%
+      );
+    }
+  }
+
+  .hero-stage__content {
+    padding-block: var(--space-16);
+  }
+
+  .hero-stage__controls {
+    margin-top: var(--space-8);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    max-width: var(--width-prose);
+  }
+
+  .hero-stage__sound {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-accent-contrast);
+    background-color: var(--color-accent);
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: background-color var(--transition-fast);
+  }
+
+  .hero-stage__sound:hover {
+    background-color: var(--color-accent-hover);
+  }
+
+  .hero-stage__sound[aria-pressed='true'] {
+    color: var(--color-accent);
+    background-color: var(--color-accent-soft);
+  }
+
+  .hero-stage__icon {
+    width: var(--size-icon);
+    height: var(--size-icon);
+    flex-shrink: 0;
+  }
+
+  .hero-stage__sound[aria-pressed='false'] .hero-stage__waves {
+    opacity: 0.35;
+  }
+
+  .hero-stage__caption {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .hero-stage__caption [data-scene-label] {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+</style>

@@ -5,23 +5,25 @@ const currentYear = new Date().getUTCFullYear();
 ---
 
 <footer class="site-footer">
+  <div class="site-footer__mosaic" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
   <div class="container site-footer__inner">
-    <ul class="site-footer__links" aria-label="Social and feed links">
+    <div class="site-footer__about">
+      <p class="site-footer__name">{site.name}</p>
+      <p class="site-footer__tagline">{site.tagline}</p>
+    </div>
+
+    <ul class="site-footer__links" aria-label="Site links">
+      {site.nav.map((item) => (
+        <li><a href={item.url}>{item.label}</a></li>
+      ))}
       {site.social.map((item) => (
-        <li>
-          <a href={item.url}>{item.label}</a>
-        </li>
+        <li><a href={item.url}>{item.label}</a></li>
       ))}
       <li>
         <a href="/rss.xml">
-          <svg
-            class="site-footer__icon"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            aria-hidden="true"
-          >
+          <svg class="site-footer__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <path d="M3 3a10 10 0 0 1 10 10M3 7.5A5.5 5.5 0 0 1 8.5 13" stroke-linecap="round" />
             <circle cx="3.75" cy="12.25" r="1.25" fill="currentColor" stroke="none" />
           </svg>
@@ -37,31 +39,59 @@ const currentYear = new Date().getUTCFullYear();
 <style>
   .site-footer {
     margin-top: var(--space-16);
-    border-top: 1px solid var(--color-border);
-    padding-block: var(--space-8);
     font-size: var(--text-sm);
     color: var(--color-text-muted);
+    background-color: color-mix(in srgb, var(--color-surface) 70%, transparent);
   }
 
+  /* a Mondrian strip of uneven blocks */
+  .site-footer__mosaic {
+    display: grid;
+    grid-template-columns: 5fr 2fr 4fr 1fr 3fr 2fr 6fr;
+    height: 10px;
+  }
+
+  .site-footer__mosaic span:nth-child(1) { background: var(--hero-1); }
+  .site-footer__mosaic span:nth-child(2) { background: var(--hero-3); }
+  .site-footer__mosaic span:nth-child(3) { background: var(--hero-2); }
+  .site-footer__mosaic span:nth-child(4) { background: var(--color-text); }
+  .site-footer__mosaic span:nth-child(5) { background: var(--hero-4); }
+  .site-footer__mosaic span:nth-child(6) { background: var(--hero-3); }
+  .site-footer__mosaic span:nth-child(7) { background: var(--hero-5); }
+
   .site-footer__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
+    display: grid;
+    gap: var(--space-6);
+    padding-block: var(--space-10);
   }
 
   @media (min-width: 48rem) {
     .site-footer__inner {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
+      grid-template-columns: 1fr auto;
+      align-items: start;
     }
+    .site-footer__copy {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .site-footer__name {
+    font-size: var(--text-lg);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--color-text);
+  }
+
+  .site-footer__tagline {
+    margin-top: var(--space-1);
+    max-width: 36ch;
   }
 
   .site-footer__links {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-4);
+    gap: var(--space-2) var(--space-5);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -71,7 +101,8 @@ const currentYear = new Date().getUTCFullYear();
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    color: var(--color-text-muted);
+    font-weight: 600;
+    color: var(--color-text);
     text-decoration: none;
   }
 
@@ -86,6 +117,9 @@ const currentYear = new Date().getUTCFullYear();
   }
 
   .site-footer__copy {
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+    font-size: var(--text-xs);
     font-variant-numeric: tabular-nums;
   }
 </style>

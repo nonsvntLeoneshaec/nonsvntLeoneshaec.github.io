@@ -52,20 +52,32 @@ const countLabel = (n: number, word: string) => (n === 1 ? `1 ${word}` : `${n} $
     padding: 0;
   }
 
+  .tag-index li:nth-child(5n + 1) { --c: var(--hero-1); }
+  .tag-index li:nth-child(5n + 2) { --c: var(--hero-2); }
+  .tag-index li:nth-child(5n + 3) { --c: var(--hero-5); }
+  .tag-index li:nth-child(5n + 4) { --c: var(--hero-4); }
+  .tag-index li:nth-child(5n + 5) { --c: var(--hero-3); }
+
   .tag-index__link {
+    background-color: color-mix(in srgb, var(--c) 6%, var(--color-bg));
+    transition: transform var(--transition-lift), box-shadow var(--transition-lift), border-color var(--transition-fast);
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
     padding: var(--space-3) var(--space-4);
     border: 1px solid var(--color-border);
+    border-left: 5px solid var(--c);
     border-radius: var(--radius-md);
     text-decoration: none;
     color: var(--color-text);
   }
 
   .tag-index__link:hover {
-    border-color: var(--color-accent);
-    background-color: var(--color-accent-soft);
+    border-color: color-mix(in srgb, var(--c) 60%, var(--color-border));
+    border-left-color: var(--c);
+    background-color: color-mix(in srgb, var(--c) 14%, var(--color-bg));
+    transform: translateY(-3px);
+    box-shadow: 0 16px 30px -20px var(--c);
   }
 
   .tag-index__name {

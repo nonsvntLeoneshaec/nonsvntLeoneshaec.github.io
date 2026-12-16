@@ -15,6 +15,7 @@ const postHref = `/blog/${post.slug}/`;
 
 <article class="post-item">
   <div class="post-item__date">
+    <span class="post-item__dot" aria-hidden="true"></span>
     <FormattedDate date={post.pubDate} />
   </div>
 
@@ -35,9 +36,45 @@ const postHref = `/blog/${post.slug}/`;
 
 <style>
   .post-item {
+    --c: var(--item-color, var(--color-accent));
+    position: relative;
     display: grid;
     grid-template-columns: 1fr;
     gap: var(--space-2);
+    padding: var(--space-5) var(--space-5) var(--space-5) var(--space-6);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background-color: color-mix(in srgb, var(--color-bg) 70%, transparent);
+    overflow: hidden;
+    transition:
+      transform var(--transition-lift),
+      box-shadow var(--transition-lift),
+      border-color var(--transition-fast),
+      background-color var(--transition-fast);
+  }
+
+  /* color bar on the left */
+  .post-item::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background: var(--c);
+    transition: width var(--transition-lift);
+  }
+
+  .post-item:hover,
+  .post-item:focus-within {
+    transform: translateX(4px);
+    border-color: color-mix(in srgb, var(--c) 45%, var(--color-border));
+    background-color: color-mix(in srgb, var(--c) 7%, var(--color-bg));
+    box-shadow: 0 18px 40px -26px color-mix(in srgb, var(--c) 70%, transparent);
+  }
+
+  .post-item:hover::before {
+    width: 8px;
   }
 
   @media (min-width: 48rem) {
@@ -49,9 +86,21 @@ const postHref = `/blog/${post.slug}/`;
   }
 
   .post-item__date {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
     font-size: var(--text-sm);
+    font-weight: 600;
     color: var(--color-text-muted);
     white-space: nowrap;
+  }
+
+  .post-item__dot {
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 22%, transparent);
   }
 
   .post-item__body {
@@ -59,22 +108,32 @@ const postHref = `/blog/${post.slug}/`;
   }
 
   .post-item__title {
-    font-size: var(--text-lg);
-    font-weight: 650;
+    font-size: var(--text-xl);
+    font-weight: 750;
     line-height: var(--leading-snug);
-    letter-spacing: var(--tracking-heading);
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
 
   .post-item__title a {
     color: var(--color-text);
     text-decoration: none;
+    background-image: linear-gradient(var(--c), var(--c));
+    background-size: 0% 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size var(--transition-lift);
   }
 
-  .post-item__title a:hover {
-    color: var(--color-accent);
-    text-decoration: underline;
-    text-underline-offset: var(--underline-offset);
+  /* the whole row is clickable through the title link */
+  .post-item__title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .post-item:hover .post-item__title a {
+    background-size: 100% 2px;
   }
 
   .post-item__desc {
@@ -87,6 +146,8 @@ const postHref = `/blog/${post.slug}/`;
   }
 
   .post-item__tags {
+    position: relative; /* keep tag links above the row link */
+    z-index: 1;
     margin-top: var(--space-3);
   }
 </style>
