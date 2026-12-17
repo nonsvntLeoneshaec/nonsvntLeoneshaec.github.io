@@ -11,7 +11,10 @@ export const site: SiteConfig = {
     { label: 'Projects', url: '/projects/' },
     { label: 'Photos', url: '/photos/' },
     { label: 'About', url: '/about/' },
+    { label: 'Contact', url: '/contact/' },
   ],
   social: [],
   defaultOgImage: '/og-default.png',
+  // No email address on the site: messages go through a Google Form. Paste its share link (https://forms.gle/...) here.
+  contactFormUrl: 'https://forms.gle/2wE1RGYp3xgd5NRD8',
 };

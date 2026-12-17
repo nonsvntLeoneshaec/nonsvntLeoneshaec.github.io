@@ -35,4 +35,6 @@ export interface SiteConfig {
   nav: Link[];
   social: Link[];
   defaultOgImage: string;
+  /** Public link to the Google Form used for messages. Empty until the form exists. */
+  contactFormUrl: string;
 }

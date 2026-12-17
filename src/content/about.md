@@ -27,4 +27,4 @@ The animation on the front page is built from my three projects. The colored blo
 
 ## Elsewhere
 
-My formal research profile (papers, presentations and so on) will live on researchmap. This site is the informal side.
+My formal research profile (papers, presentations and so on) will live on researchmap. This site is the informal side. If you'd like to say hello, the [Contact](/contact/) page has a short form.

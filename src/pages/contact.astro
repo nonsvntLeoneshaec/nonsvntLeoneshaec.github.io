@@ -1,0 +1,98 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site.config';
+
+const formUrl = site.contactFormUrl;
+const description = 'Send me a message through a short form.';
+---
+
+<BaseLayout title={`Contact — ${site.name}`} description={description}>
+  <div class="container page-stack">
+    <header class="page-header">
+      <h1 class="page-header__title">Contact</h1>
+      <p class="page-header__desc">Questions, comments about something on this site, or just hello.</p>
+    </header>
+
+    <section class="contact">
+      <p>
+        I don't list an email address here. Instead, there's a short form: leave a message, and add your
+        email if you'd like a reply. Only I can see what you send.
+      </p>
+
+      {formUrl ? (
+        <a class="contact__button" href={formUrl} rel="noopener">
+          Send a message
+          <span aria-hidden="true">→</span>
+        </a>
+      ) : (
+        <p class="contact__pending">The form is being set up. Please check back soon.</p>
+      )}
+
+      <p class="contact__note">
+        The form is hosted on Google Forms. Messages about research collaboration are welcome too; my formal
+        research profile will be on researchmap.
+      </p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .contact {
+    max-width: var(--width-prose);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    line-height: 1.7;
+  }
+
+  .contact__button {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-6);
+    border-radius: var(--radius-full);
+    background: var(--gradient-brand);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .contact__button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--hero-5) 35%, transparent);
+  }
+
+  .contact__button span {
+    transition: transform 0.15s ease;
+  }
+
+  .contact__button:hover span {
+    transform: translateX(3px);
+  }
+
+  .contact__pending {
+    align-self: flex-start;
+    padding: var(--space-3) var(--space-5);
+    border-left: 3px solid var(--hero-3);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--hero-3) 10%, transparent);
+  }
+
+  .contact__note {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contact__button,
+    .contact__button span {
+      transition: none;
+    }
+    .contact__button:hover,
+    .contact__button:hover span {
+      transform: none;
+    }
+  }
+</style>

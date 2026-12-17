@@ -1,6 +1,8 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../site.config';
+import deepseek from '../assets/404-deepseek.webp';
 ---
 
 <BaseLayout title={`Page not found — ${site.name}`} description="This page does not exist.">
@@ -8,10 +10,49 @@ import { site } from '../site.config';
     <header class="page-header">
       <p class="page-header__eyebrow">404</p>
       <h1 class="page-header__title">Page not found</h1>
-      <p class="page-header__desc">
-        The page you were looking for does not exist or has moved. Try the <a href="/">home page</a>,
-        the <a href="/blog/">blog</a>, or the <a href="/projects/">projects</a>.
-      </p>
+      <p class="page-header__desc">This page doesn't exist. Someone has a word for you about that.</p>
     </header>
+
+    <figure class="nf">
+      <Image
+        src={deepseek}
+        alt={'A card titled "DeepSeek reminds you", saying in Chinese and English "Please stop overthinking and making up problems that don\'t exist", with a chibi girl with dark blue hair and a maid headband in the corner.'}
+        widths={[400, 700]}
+        sizes="(min-width: 30rem) 26rem, 90vw"
+        class="nf__img"
+      />
+      <figcaption>Whale girl originally by 上善无形, maid redesign by ZipZipPipe; card maker unknown. More in <a href="/blog/ai-on-the-couch/">AI on the couch</a>.</figcaption>
+    </figure>
+
+    <p class="nf__links">
+      Pages that do exist: <a href="/">Home</a> · <a href="/blog/">Blog</a> · <a href="/projects/">Projects</a> ·
+      <a href="/photos/">Photos</a>
+    </p>
   </div>
 </BaseLayout>
+
+<style>
+  .nf {
+    margin: 0;
+    max-width: 26rem;
+  }
+
+  .nf__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--hero-1) 18%, transparent);
+    transform: rotate(-1.5deg);
+  }
+
+  .nf figcaption {
+    margin-top: var(--space-4);
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+
+  .nf__links {
+    color: var(--color-text-muted);
+  }
+</style>
