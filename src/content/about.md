@@ -15,6 +15,19 @@ Most of what you see, feel, and decide involves your brain *guessing*, and then 
 
 Each of these became a project. You can read about them, without the jargon, on the [Projects](/projects/) page.
 
+## Outside the lab
+
+I'll take a story in any form: music, a novel, a film, a stage play, or someone simply telling it out loud. Books especially. I'll read pretty much anything once.
+
+A few favorites:
+
+- **Space opera:** *Legend of the Galactic Heroes* and *Star Wars*
+- **Acting:** Al Pacino
+- **Music:** OneRepublic, and classical music in general
+- **Games:** *World of Warcraft* and *Destiny 2*
+
+I also collect perfumes, and I enjoy people-watching.
+
 ## What's on this site
 
 This is my personal corner of the internet:
