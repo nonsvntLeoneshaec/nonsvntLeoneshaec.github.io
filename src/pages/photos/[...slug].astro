@@ -1,0 +1,116 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import { site } from '../../site.config';
+import { getPhotos, type PhotoEntry } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const photos = await getPhotos();
+  return photos.map((photo, i) => ({
+    params: { slug: photo.id },
+    props: { photo, newer: photos[i - 1], older: photos[i + 1] },
+  }));
+}
+
+const { photo, newer, older } = Astro.props as {
+  photo: PhotoEntry;
+  newer?: PhotoEntry;
+  older?: PhotoEntry;
+};
+const { image, alt, caption, place, date } = photo.data;
+const title = caption ?? alt;
+---
+
+<BaseLayout title={`${title} — ${site.name}`} description={alt} image={image.src}>
+  <div class="container photo-page">
+    <figure class="photo-figure">
+      <Image
+        src={image}
+        alt={alt}
+        widths={[800, 1400, 2000]}
+        sizes="(min-width: 64rem) 60rem, 100vw"
+        loading="eager"
+        fetchpriority="high"
+        class="photo-figure__img"
+      />
+      <figcaption class="photo-figure__caption">
+        {caption && <h1 class="photo-figure__title">{caption}</h1>}
+        {!caption && <h1 class="visually-hidden">{alt}</h1>}
+        <p class="photo-figure__meta">
+          <FormattedDate date={date} />
+          {place && <span aria-hidden="true">·</span>}
+          {place && <span>{place}</span>}
+        </p>
+      </figcaption>
+    </figure>
+
+    <nav class="photo-nav" aria-label="More photos">
+      {newer ? <a href={`/photos/${newer.id}/`} rel="prev">← Newer</a> : <span></span>}
+      <a href="/photos/">All photos</a>
+      {older ? <a href={`/photos/${older.id}/`} rel="next">Older →</a> : <span></span>}
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .photo-page {
+    max-width: 64rem;
+  }
+
+  .photo-figure__img {
+    width: 100%;
+    height: auto;
+    max-height: 82vh;
+    object-fit: contain;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+  }
+
+  .photo-figure__caption {
+    margin-top: var(--space-5);
+    padding-left: var(--space-4);
+    border-left: 4px solid;
+    border-image: linear-gradient(to bottom, var(--hero-1), var(--hero-5), var(--hero-2)) 1;
+  }
+
+  .photo-figure__title {
+    font-size: var(--text-xl);
+    font-weight: 750;
+    line-height: var(--leading-snug);
+    text-wrap: balance;
+  }
+
+  .photo-figure__meta {
+    margin-top: var(--space-1);
+    display: flex;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .photo-nav {
+    margin-top: var(--space-10);
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .photo-nav a {
+    text-decoration: none;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-soft);
+  }
+</style>

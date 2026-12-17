@@ -41,4 +41,19 @@ const projects = defineCollection({
     }),
 });
 
-export const collections = { blog, projects };
+// Everyday photos: src/content/photos/<yyyy-mm-dd-name>/index.md + the image file.
+// Add them with `npm run add-photo` so location data (EXIF/GPS) is stripped first.
+const photos = defineCollection({
+  loader: glob({ pattern: '**/index.md', base: './src/content/photos', generateId: idFromPath }),
+  schema: ({ image }) =>
+    z.object({
+      date: z.coerce.date(),
+      image: image(),
+      alt: z.string(),
+      caption: z.string().optional(),
+      place: z.string().optional(),
+      draft: z.boolean().default(false),
+    }),
+});
+
+export const collections = { blog, projects, photos };

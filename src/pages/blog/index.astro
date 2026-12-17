@@ -8,11 +8,11 @@ const posts = (await getPosts()).map(toPostSummary);
 const postCountLabel = posts.length === 1 ? '1 post' : `${posts.length} posts`;
 ---
 
-<BaseLayout title={`Blog — ${site.name}`} description="Essays, technical notes, and reading logs.">
+<BaseLayout title={`Blog — ${site.name}`} description="Occasional notes on research, reading, and everything else.">
   <div class="container page-stack">
     <header class="page-header">
       <h1 class="page-header__title">Blog</h1>
-      <p class="page-header__desc">Essays, technical notes, and reading logs.</p>
+      <p class="page-header__desc">Occasional notes on research, reading, and everything else.</p>
       <div class="page-header__meta">
         <span>{postCountLabel}</span>
         <span aria-hidden="true">·</span>

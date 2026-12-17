@@ -49,3 +49,10 @@ npm run preview  # 書き出した dist/ を確認
 
 ## 未決事項
 `docs/SKELETON.md` の「9. 未決事項」を参照（GitHub アカウント名と独自ドメイン、サイト名とアクセントカラー）。
+
+## 写真の足し方
+位置情報などのメタデータを消してから取り込む専用コマンドを使う（元の写真はそのまま残る）。
+```powershell
+npm run add-photo -- "C:\path\to\photo.jpg" --alt "What is in the photo" --caption "A short caption" --date 2026-12-17 --place "Kyoto"
+```
+`--alt`（写っているものの説明、英語）は必須。ほかは任意。`src/content/photos/<日付>-<名前>/` ができる。

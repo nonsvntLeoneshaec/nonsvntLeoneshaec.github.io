@@ -6,6 +6,7 @@ const isVisible = (data: { draft: boolean }) => import.meta.env.DEV || !data.dra
 
 export type PostEntry = CollectionEntry<'blog'>;
 export type ProjectEntry = CollectionEntry<'projects'>;
+export type PhotoEntry = CollectionEntry<'photos'>;
 
 /** Posts, newest first. */
 export async function getPosts(): Promise<PostEntry[]> {
@@ -27,4 +28,10 @@ export function toPostSummary(entry: PostEntry): PostSummary {
 export function toProjectSummary(entry: ProjectEntry): ProjectSummary {
   const { title, summary, period, role, status, tags, links, cover, coverAlt } = entry.data;
   return { slug: entry.id, title, summary, period, role, status, tags, links, cover, coverAlt };
+}
+
+/** Photos, newest first. */
+export async function getPhotos(): Promise<PhotoEntry[]> {
+  const photos = await getCollection('photos', ({ data }) => isVisible(data));
+  return photos.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || b.id.localeCompare(a.id));
 }

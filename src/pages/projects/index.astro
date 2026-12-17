@@ -7,11 +7,11 @@ import { getProjects, toProjectSummary } from '../../lib/content';
 const projects = (await getProjects()).map(toProjectSummary);
 ---
 
-<BaseLayout title={`Projects — ${site.name}`} description="Things I have built, studied, or am still tinkering with.">
+<BaseLayout title={`Projects — ${site.name}`} description="Questions I can't stop thinking about, and what I'm doing to answer them.">
   <div class="container page-stack">
     <header class="page-header">
       <h1 class="page-header__title">Projects</h1>
-      <p class="page-header__desc">Things I have built, studied, or am still tinkering with.</p>
+      <p class="page-header__desc">Questions I can't stop thinking about, and what I'm doing to answer them.</p>
     </header>
 
     {projects.length > 0 ? (

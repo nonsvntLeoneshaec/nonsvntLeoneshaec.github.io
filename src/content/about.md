@@ -1,31 +1,30 @@
 ---
 title: About
-description: ZHU HONGYU — PhD student in cognitive psychology at Kwansei Gakuin University.
+description: ZHU HONGYU — PhD student in psychology, curious about how the mind guesses.
 ---
 
-I'm **ZHU HONGYU**, a PhD student in psychology at the Graduate School of Humanities, Kwansei Gakuin University, working in the Ogawa Lab.
+Hi, I'm **ZHU HONGYU**. I'm a PhD student in psychology at Kwansei Gakuin University, in the Ogawa Lab.
 
-My research asks how the brain's predictions shape perception and judgment — and how well we know what we know. I study this in three areas: time perception, the perception of facial expressions, and moments of insight.
+## What I'm curious about
 
-## Research interests
+Most of what you see, feel, and decide involves your brain *guessing*, and then finding out how good the guess was. I like the moments when that machinery shows through:
 
-- **Prediction in perception** — predictive processing, prediction error, and precision
-- **Metacognition** — confidence and how well it tracks accuracy
-- **Time perception** — how repetition changes perceived duration
-- **Emotion** — facial expressions and emotional context
-- **Insight** — the "aha" experience and the certainty that comes with it
+- when a repeated picture seems to **flash by faster** than a new one
+- when an answer **pops into your head** and feels true before you've checked it
+- when a face does something you **didn't expect**, and you notice it a little sooner
 
-## Methods
+Each of these became a project. You can read about them, without the jargon, on the [Projects](/projects/) page.
 
-- Psychophysics and behavioral experiments
-- Signal detection theory (d′, criterion, meta-d′)
-- Drift-diffusion and other computational models of behavior
-- Bayesian inference and hierarchical modeling
+## What's on this site
 
-## Current work
+This is my personal corner of the internet:
 
-See [Projects](/projects/) for the studies I'm running now and where each one stands.
+- **Projects**: the questions I'm working on, and where each one stands
+- **Blog**: occasional notes
+- **Photos**: everyday things I happened to point a camera at
 
-## About this site
+The animation on the front page is built from my three projects. The colored blocks, the drifting dots, and the repeating rings each stand for one of them. Press *Play sound* and it plays music generated from what's happening on screen.
 
-This is where I keep research updates, notes, and things I build along the way. The site is a small static build with no tracking. How it is built is described in [this post](/blog/building-this-site/).
+## Elsewhere
+
+My formal research profile (papers, presentations and so on) will live on researchmap. This site is the informal side.

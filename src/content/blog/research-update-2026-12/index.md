@@ -1,24 +1,16 @@
 ---
-title: "Research update: December 2026"
-description: Where my three studies stand at the end of 2026.
+title: "End of 2026: three questions"
+description: A quick look at the three questions keeping me busy as the year wraps up.
 pubDate: 2026-12-16
-tags: [Research update]
+tags: [Notes]
 ---
 
-A short note on where things stand. These updates report progress only, not results.
+This month I finished my doctoral dissertation plan. Writing it forced me to explain, in one go, why three projects that look unrelated actually belong together.
 
-## Doctoral dissertation plan
+They all ask the same thing in different places: **what happens when the brain's guesses meet reality, and how well do we know what we know?**
 
-This month I put together my doctoral dissertation plan. It ties three lines of work into one question: how predictions shape what we perceive, and how well we know what we know. I'll present the plan in March 2027.
+- [The second time is shorter](/projects/repetition-and-eye-of-origin/): when a picture repeats, time seems to shrink. Where does that happen? *(collecting data)*
+- [Aha — but are you right?](/projects/insight-and-certainty/): sudden insights feel certain. Is the feeling earned? *(collecting data)*
+- [Faces that don't fit](/projects/prediction-precision-and-facial-expressions/): does an unexpected expression reach awareness faster? *(writing the stories that set up the expectations)*
 
-## The three studies
-
-| Study | Area | Status |
-|---|---|---|
-| [Repetition and eye of origin](/projects/repetition-and-eye-of-origin/) | Time perception | Data collection |
-| [Insight and certainty](/projects/insight-and-certainty/) | Insight, metacognition | Data collection |
-| [Prediction precision and facial expressions](/projects/prediction-precision-and-facial-expressions/) | Emotion, predictive processing | Preparing stimuli |
-
-## Next
-
-Finish collecting data for the two running experiments, and finalize the stimuli for the facial expression study.
+I'll present the plan in March 2027. Until then: collect data, write, and try not to have every insight in the shower.

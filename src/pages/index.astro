@@ -3,15 +3,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import PostItem from '../components/PostItem.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import { Image } from 'astro:assets';
 import HeroStage from '../components/hero/HeroStage.astro';
 import { site } from '../site.config';
-import { getPosts, getProjects, toPostSummary, toProjectSummary } from '../lib/content';
+import { getPhotos, getPosts, getProjects, toPostSummary, toProjectSummary } from '../lib/content';
 
 const latestPosts = (await getPosts()).slice(0, 3).map(toPostSummary);
 const featuredProjects = (await getProjects())
   .filter((p) => p.data.featured)
   .slice(0, 3)
   .map(toProjectSummary);
+const recentPhotos = (await getPhotos()).slice(0, 6);
 ---
 
 <BaseLayout title={site.name} description={site.tagline}>
@@ -24,27 +26,47 @@ const featuredProjects = (await getProjects())
   </HeroStage>
 
   <div class="container page-stack home-sections">
-
-    {latestPosts.length > 0 && (
-      <section aria-label="Latest posts">
-        <SectionHeading title="Latest posts" href="/blog/" />
-        <ul class="post-list">
-          {latestPosts.map((post) => (
+    {featuredProjects.length > 0 && (
+      <section aria-label="What I'm working on">
+        <SectionHeading title="What I'm working on" href="/projects/" />
+        <ul class="project-grid">
+          {featuredProjects.map((project) => (
             <li>
-              <PostItem post={post} headingLevel={3} />
+              <ProjectCard project={project} headingLevel={3} />
             </li>
           ))}
         </ul>
       </section>
     )}
 
-    {featuredProjects.length > 0 && (
-      <section aria-label="Selected projects">
-        <SectionHeading title="Selected projects" href="/projects/" />
-        <ul class="project-grid">
-          {featuredProjects.map((project) => (
+    {recentPhotos.length > 0 && (
+      <section aria-label="Recent photos">
+        <SectionHeading title="Recent photos" href="/photos/" />
+        <ul class="photo-strip">
+          {recentPhotos.map((photo, i) => (
+            <li style={`--c: var(--hero-${(i % 5) + 1})`}>
+              <a href={`/photos/${photo.id}/`} class="photo-strip__item">
+                <Image
+                  src={photo.data.image}
+                  alt={photo.data.alt}
+                  widths={[320, 640]}
+                  sizes="(min-width: 64rem) 10rem, 30vw"
+                  class="photo-strip__img"
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {latestPosts.length > 0 && (
+      <section aria-label="Notes">
+        <SectionHeading title="Notes" href="/blog/" />
+        <ul class="post-list">
+          {latestPosts.map((post) => (
             <li>
-              <ProjectCard project={project} headingLevel={3} />
+              <PostItem post={post} headingLevel={3} />
             </li>
           ))}
         </ul>
@@ -60,6 +82,36 @@ const featuredProjects = (await getProjects())
 
   .home-sections {
     margin-top: var(--space-12);
+  }
+
+  .photo-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+    gap: var(--space-3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .photo-strip__item {
+    display: block;
+    aspect-ratio: 1;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border-bottom: 3px solid var(--c);
+    transition: transform var(--transition-lift), box-shadow var(--transition-lift);
+  }
+
+  .photo-strip__item:hover,
+  .photo-strip__item:focus-visible {
+    transform: translateY(-3px) rotate(-1deg);
+    box-shadow: 0 16px 30px -18px var(--c);
+  }
+
+  .photo-strip__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .hero__title {

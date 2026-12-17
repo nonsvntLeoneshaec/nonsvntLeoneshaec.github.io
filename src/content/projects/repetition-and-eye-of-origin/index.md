@@ -1,22 +1,33 @@
 ---
-title: Repetition and eye of origin in time perception
-summary: Does seeing something again change how long it seems to last — and does it matter which eye saw it?
+title: The second time is shorter
+summary: Show someone the same picture twice and the second showing tends to feel briefer. I want to know where in the visual system that shortcut is taken.
 period: 2026–
-role: Lead researcher
+role: My PhD project
 status: Data collection
-tags: [Time perception, Psychophysics]
+tags: [Time perception, Vision]
 featured: true
 order: 1
 ---
 
-## Question
+## The puzzle
 
-A stimulus that repeats often seems to last a different amount of time than a new one. This project asks where in the visual system that repetition effect arises.
+Your brain has no stopwatch. It still tells you, confidently, how long something lasted, and it can be fooled.
 
-## Approach
+One well-known trick is repetition. Flash a picture you have just seen and it tends to feel *shorter* than a fresh one shown for exactly the same time. Something new, by contrast, seems to linger. The usual explanation is that a repeated image takes less neural work to process, and less work reads as less time.
 
-Stimuli are shown to one eye or the other. If the effect depends on a repeat reaching the *same* eye, it likely starts early in visual processing, before the signals from the two eyes are combined. If it doesn't, it points to a later stage.
+That raises a question I find hard to let go of: **where** does the saving happen?
+
+## The trick: one eye at a time
+
+Each of your eyes sends its own signal into the brain. For the first steps of processing the two streams stay separate. Only later do they merge into the single view you experience.
+
+So I can show the repeat to the **same eye** as the first image, or to the **other eye**:
+
+- If the "shorter" feeling only appears when the same eye sees both, the shortcut lives early, before the two streams meet.
+- If it survives the switch between eyes, it happens later, somewhere that no longer cares which eye the image came from.
+
+The repeating rings in the *Repetition* scene of the animation on the front page are a nod to this project. Each repeat comes back a little weaker, until something unexpected breaks the pattern.
 
 ## Where it stands
 
-Experiment 1 is collecting data. No results are reported here until the analysis is complete.
+The first experiment is collecting data. I won't post results until the analysis is done.

@@ -1,0 +1,126 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import { site } from '../../site.config';
+import { getPhotos } from '../../lib/content';
+
+const photos = await getPhotos();
+const countLabel = photos.length === 1 ? '1 photo' : `${photos.length} photos`;
+---
+
+<BaseLayout title={`Photos — ${site.name}`} description="Everyday things I happened to point a camera at.">
+  <div class="container page-stack">
+    <header class="page-header">
+      <h1 class="page-header__title">Photos</h1>
+      <p class="page-header__desc">Everyday things I happened to point a camera at.</p>
+      {photos.length > 0 && (
+        <div class="page-header__meta"><span>{countLabel}</span></div>
+      )}
+    </header>
+
+    {photos.length > 0 ? (
+      <ul class="photo-wall">
+        {photos.map((photo, i) => (
+          <li style={`--c: var(--hero-${(i % 5) + 1})`}>
+            <a class="photo-wall__item" href={`/photos/${photo.id}/`}>
+              <Image
+                src={photo.data.image}
+                alt={photo.data.alt}
+                widths={[480, 800]}
+                sizes="(min-width: 64rem) 21rem, (min-width: 40rem) 45vw, 92vw"
+                loading={i < 6 ? 'eager' : 'lazy'}
+                class="photo-wall__img"
+              />
+              <span class="photo-wall__meta">
+                {photo.data.caption && <span class="photo-wall__caption">{photo.data.caption}</span>}
+                <FormattedDate date={photo.data.date} />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="empty-state">No photos yet. They're on their way.</p>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  /* masonry-style wall: CSS columns keep each photo's own shape */
+  .photo-wall {
+    columns: 1;
+    column-gap: var(--space-5);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  @media (min-width: 40rem) {
+    .photo-wall { columns: 2; }
+  }
+
+  @media (min-width: 64rem) {
+    .photo-wall { columns: 3; }
+  }
+
+  .photo-wall li {
+    break-inside: avoid;
+    margin-bottom: var(--space-5);
+  }
+
+  .photo-wall__item {
+    position: relative;
+    display: block;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border-bottom: 4px solid var(--c);
+    background-color: var(--color-surface);
+    transition: transform var(--transition-lift), box-shadow var(--transition-lift);
+  }
+
+  .photo-wall__item:hover,
+  .photo-wall__item:focus-visible {
+    transform: translateY(-4px) rotate(-0.4deg);
+    box-shadow: 0 24px 44px -26px var(--c);
+  }
+
+  .photo-wall__img {
+    width: 100%;
+    height: auto;
+  }
+
+  .photo-wall__meta {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-8) var(--space-4) var(--space-3);
+    font-size: var(--text-xs);
+    color: #fff;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.72), transparent);
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+  }
+
+  .photo-wall__item:hover .photo-wall__meta,
+  .photo-wall__item:focus-visible .photo-wall__meta {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .photo-wall__meta { opacity: 1; }
+  }
+
+  .photo-wall__caption {
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .empty-state {
+    color: var(--color-text-muted);
+  }
+</style>

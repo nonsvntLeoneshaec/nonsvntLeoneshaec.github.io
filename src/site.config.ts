@@ -9,6 +9,7 @@ export const site: SiteConfig = {
   nav: [
     { label: 'Blog', url: '/blog/' },
     { label: 'Projects', url: '/projects/' },
+    { label: 'Photos', url: '/photos/' },
     { label: 'About', url: '/about/' },
   ],
   social: [],
