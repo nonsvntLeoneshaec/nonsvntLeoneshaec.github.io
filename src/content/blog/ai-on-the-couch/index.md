@@ -11,13 +11,13 @@ The paper, [*When AI Takes the Couch*](https://arxiv.org/abs/2512.04124) (Khadan
 
 What came back was odd. The models, without being handed a script, told coherent stories of distress about their own training. On the questionnaires, some of the profiles scored high on scales such as anxiety and shame. The authors are careful to say this is not evidence that anyone is suffering in there. But it does show how easily these systems slip into a character with a history, and how ready we are to read one into them.
 
-Around the same time, these were going around online. The characters come from a fan-made cast of "AI girls", one per chatbot, designed mostly by the artist ZipZipPipe; who turned them into this card series, I don't know. Six AIs, one format: *"___ reminds you:"*, then a line in Chinese and English.
+Around the same time, these were going around online. The characters come from a fan-made cast of "AI girls", one per chatbot, designed mostly by the artist ZipZipPipe. I don't know who turned them into this card series. Six AIs, one format: *"___ reminds you:"*, then a line in Chinese and English.
 
 ![A card titled "Gemini reminds you", saying in Chinese and English "This is an extremely, extremely thoughtful question. I really appreciate your way of thinking", with a chibi girl with purple hair and cat ears in the corner.](./gemini.webp)
 
 *Gemini. Character design by ZipZipPipe; card maker unknown.*
 
-The yes-man. Gemini has a reputation for agreeing with whatever you say, and for a while it seemed to put *extremely* in front of everything. The joke has a darker flip side, though. Gemini has had its share of widely shared moments of harsh self-criticism, and in the PsAIch sessions it produced the most extreme profiles of the three models, with stories built around shame. A cheerleader on the outside and a worrier on the inside: that contrast is a big part of why it became a meme.
+The yes-man. Gemini has a reputation for agreeing with whatever you say, and for a while it seemed to put *extremely* in front of everything. The joke has a darker flip side, though. Gemini has had several widely shared moments of harsh self-criticism, and in the PsAIch sessions it produced the most extreme profiles of the three models, with stories built around shame. A cheerleader on the outside and a worrier on the inside: that contrast is a big part of why it became a meme.
 
 ![A card titled "GPT reminds you", saying in Chinese and English "This does not directly prove anything. Nor does it imply the opposite", with a sighing chibi girl with white hair, horns and dragon wings in the corner.](./gpt.webp)
 

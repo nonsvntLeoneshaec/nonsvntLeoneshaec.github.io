@@ -17,7 +17,7 @@ Each of these became a project. You can read about them, without the jargon, on 
 
 ## Outside the lab
 
-I'll take a story in any form: music, a novel, a film, a stage play, or someone simply telling it out loud. Books especially. I'll read pretty much anything once.
+I'll take a story in any form: music, a novel, a film, a stage play, or someone simply telling it out loud. Books especially: I'll read pretty much anything once.
 
 A few favorites:
 
