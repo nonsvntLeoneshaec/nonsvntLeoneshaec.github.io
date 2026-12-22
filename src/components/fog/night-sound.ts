@@ -126,6 +126,16 @@ export class NightSound {
     this.voice(src, [f], this.ctx.currentTime + 0.01, 0.01, 0.1, 0.055, 0, 0.05);
   }
 
+  /** One stop of the firefly's flight. Brighter spots sound higher. */
+  stop(level: number, pan: number, loud = 1) {
+    if (!this.on || !this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    osc.type = 'triangle';
+    const i = Math.max(0, Math.round(12 + Math.log2(Math.max(level, 0.0005)) * 1.6));
+    osc.frequency.value = 220 * 2 ** ((12 * Math.floor(i / 5) + [0, 2, 4, 7, 9][i % 5]) / 12);
+    this.voice(osc, [], this.ctx.currentTime + 0.01, 0.008, 0.6, 0.12 * loud, pan, 0.6);
+  }
+
   /** The swarm moving: a loose handful of high notes. */
   shimmer(pan: number) {
     if (!this.on || !this.ctx) return;

@@ -2,7 +2,7 @@
  * The renderer, in plain WebGL2. Three passes: the solid scene, then a fog pass that marches through drifting
  * noise and scatters every light in it, then the fireflies on top.
  */
-import { LAMPS, STRIDE, cat, island, walker, type Vec3 } from './night-mesh';
+import { LAMPS, STRIDE, cat, firefly, island, pillar, walker, type Vec3 } from './night-mesh';
 import { CLUE_SD, FLIES, HALF, N } from './night-world';
 
 const LIGHTS = LAMPS.length + 2;
@@ -175,6 +175,9 @@ export interface Frame {
   clue: { x: number; z: number; bearing: number; dist: number; age: number } | null;
   flies: Float32Array; // x, y, z, phase
   flyFade: number;
+  dark: number; // 0 … 1: how much of the light is switched off, for the firefly's own flight
+  pillars: { x: number; y: number; z: number; tall: number; next: boolean }[];
+  bug: { x: number; y: number; z: number; turn: number } | null;
   glow: number;
 }
 
@@ -189,6 +192,8 @@ export class Renderer {
   private land: { vao: WebGLVertexArrayObject; count: number };
   private person: { vao: WebGLVertexArrayObject; count: number };
   private catModels: { vao: WebGLVertexArrayObject; count: number }[];
+  private bug: { vao: WebGLVertexArrayObject; count: number };
+  private posts: { vao: WebGLVertexArrayObject; count: number }[];
   private color: WebGLTexture;
   private depth: WebGLTexture;
   private belief: WebGLTexture;
@@ -217,6 +222,8 @@ export class Renderer {
       [[0.85, 0.45, 0.13], [0.95, 0.85, 0.7]], [[0.12, 0.12, 0.14], [0.85, 0.85, 0.85]], [[0.8, 0.78, 0.74], [0.98, 0.96, 0.93]],
       [[0.42, 0.42, 0.46], [0.8, 0.8, 0.82]], [[0.45, 0.28, 0.16], [0.9, 0.75, 0.55]],
     ] as [Vec3, Vec3][]).map(([fur, chest]) => this.model(cat(fur, chest)));
+    this.bug = this.model(firefly());
+    this.posts = [this.model(pillar([1, 0.72, 0.2])), this.model(pillar([0.45, 0.75, 1]))];
     this.color = this.texture(gl.TEXTURE_2D, gl.LINEAR);
     this.depth = this.texture(gl.TEXTURE_2D, gl.NEAREST);
     this.belief = this.texture(gl.TEXTURE_2D, gl.LINEAR);
@@ -360,14 +367,15 @@ export class Renderer {
     // blue night → peach dawn → clear morning
     const dawn = Math.min(1, f.day * 1.6);
     const noon = Math.max(0, f.day * 2 - 1);
-    const pick = (n: Vec3, d: Vec3, m: Vec3) => lerp3(lerp3(n, d, dawn), m, noon);
+    const dim = 1 - 0.72 * f.dark;
+    const pick = (n: Vec3, d: Vec3, m: Vec3) => lerp3(lerp3(n, d, dawn), m, noon).map((v) => v * dim) as Vec3;
     const skyTop = pick([0.012, 0.024, 0.062], [0.2, 0.25, 0.42], [0.28, 0.45, 0.72]);
     const skyLow = pick([0.035, 0.06, 0.105], [0.75, 0.42, 0.3], [0.85, 0.72, 0.58]);
     const fogCol = pick([0.034, 0.06, 0.106], [0.5, 0.36, 0.34], [0.75, 0.68, 0.62]);
     const sunCol = pick([0.12, 0.17, 0.29], [0.85, 0.45, 0.22], [1.15, 0.9, 0.62]);
     const sunDir = norm(lerp3([-0.5, 0.55, 0.62], [0.7, 0.32, 0.6], dawn));
-    const density = 0.115 * (1 - f.day) ** 1.5 + 0.005;
-    const lamp = 1 - noon * 0.8;
+    const density = (0.115 * (1 - f.day) ** 1.5 + 0.005) * (1 - 0.8 * f.dark);
+    const lamp = (1 - noon * 0.8) * (1 - f.dark);
 
     const lpos = new Float32Array(LIGHTS * 3);
     const lcol = new Float32Array(LIGHTS * 3);
@@ -377,7 +385,7 @@ export class Renderer {
       lcol.set([c[0] * k, c[1] * k, c[2] * k], i * 3);
     };
     LAMPS.forEach((p, i) => light(i, p, [1, 0.55, 0.2], 1.9 * lamp));
-    light(LAMPS.length, f.lantern, [1, 0.6, 0.26], f.walker ? 2.3 * flicker * lamp : 0);
+    light(LAMPS.length, f.lantern, [1, 0.6, 0.26], f.bug ? 1.5 : f.walker ? 2.3 * flicker * lamp : 0);
     light(LAMPS.length + 1, f.catLight ?? [0, -50, 0], [1, 0.8, 0.4], f.catLight ? 1.5 : 0);
 
     const common = (p: WebGLProgram) => {
@@ -402,10 +410,10 @@ export class Renderer {
     common(s);
     gl.uniformMatrix4fv(this.at(s, 'u_vp'), false, vp);
     gl.uniform3fv(this.at(s, 'u_focus'), f.focus);
-    const draw = (m: { vao: WebGLVertexArrayObject; count: number }, x: number, y: number, z: number, turn: number, size: number, lean = 0) => {
+    const draw = (m: { vao: WebGLVertexArrayObject; count: number }, x: number, y: number, z: number, turn: number, size: number, lean = 0, tall = size) => {
       const [c, n] = [Math.cos(turn) * size, Math.sin(turn) * size];
       gl.uniformMatrix4fv(this.at(s, 'u_model'), false, new Float32Array([
-        c, 0, -n, 0, Math.sin(turn) * lean * size, size, Math.cos(turn) * lean * size, 0, n, 0, c, 0, x, y, z, 1,
+        c, 0, -n, 0, Math.sin(turn) * lean * size, tall, Math.cos(turn) * lean * size, 0, n, 0, c, 0, x, y, z, 1,
       ]));
       gl.bindVertexArray(m.vao);
       gl.drawArrays(gl.TRIANGLES, 0, m.count);
@@ -415,6 +423,11 @@ export class Renderer {
     gl.uniform1f(this.at(s, 'u_seeThrough'), 0);
     if (f.walker) draw(this.person, f.walker.x, f.walker.y, f.walker.z, f.walker.turn, 1, f.walker.lean);
     for (const k of f.cats) draw(this.catModels[k.kind % MAX_CATS], k.x, k.y, k.z, k.turn, k.size);
+
+    gl.depthRange(0, 0.02); // the pillars and the firefly show through the trees
+    for (const p of f.pillars) if (p.tall > 0.02) draw(this.posts[p.next ? 1 : 0], p.x, p.y, p.z, 0, 1, 0, p.tall);
+    if (f.bug) draw(this.bug, f.bug.x, f.bug.y, f.bug.z, f.bug.turn, 1.5);
+    gl.depthRange(0, 1);
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.disable(gl.DEPTH_TEST);

@@ -22,6 +22,35 @@
     <p class="night__caption" aria-live="polite" data-caption></p>
     <button type="button" class="night__call" data-call>Call <kbd>Space</kbd></button>
 
+    <div class="night__lot" data-lot hidden aria-hidden="true">
+      <i data-lot-go></i><b data-lot-mark></b>
+      <span>go</span><span>stay</span>
+    </div>
+    <div class="night__fly">
+      <button type="button" data-try>Try a spot</button>
+      <button type="button" data-many>Try 3,000 spots</button>
+      <button type="button" class="night__play" data-light hidden>Turn on the light</button>
+    </div>
+
+    <div class="night__compare" data-compare hidden>
+      <p class="night__pitch">You drew the map without ever seeing it.</p>
+      <div class="night__pair">
+        <figure>
+          <canvas role="img" aria-label="Map of where the firefly stopped" data-map-trail></canvas>
+          <figcaption>Where you stopped</figcaption>
+        </figure>
+        <figure>
+          <canvas role="img" aria-label="Map of where the cat may be" data-map-true></canvas>
+          <figcaption>Where the cat may be</figcaption>
+        </figure>
+      </div>
+      <p><strong data-match></strong> All you ever did was compare two spots. That is <strong>MCMC</strong>.</p>
+      <div class="night__row">
+        <button type="button" data-fly-on>Try 3,000 more</button>
+        <button type="button" class="night__play" data-again>Find the cats</button>
+      </div>
+    </div>
+
     <div class="night__tools">
       <button type="button" aria-pressed="false" data-sound>Sound off</button>
       <button type="button" data-full>Full screen</button>
@@ -33,6 +62,7 @@
       <div>
         <button type="button" class="night__play" data-play>Play with sound</button>
         <button type="button" data-play-silent>Play silently</button>
+        <button type="button" data-become>Be a firefly</button>
       </div>
       <p class="night__keys">Walk: arrow keys, WASD, or drag. Call: Space or the button.</p>
     </div>
@@ -66,12 +96,11 @@
       </p>
     </div>
     <p data-maps-none hidden>You never called, so the fireflies only had their first hunch: cats like houses. Call next time and watch them move.</p>
-    <p>
-      Nobody tells a firefly where the cat is. It picks a random spot and compares: if the spot is likelier, it goes;
-      if not, it goes only sometimes. That is <strong>MCMC</strong>, and it's why the swarm spreads out
-      the way the belief does, instead of piling up on one spot.
-    </p>
-    <button type="button" class="night__play" data-again>Play again</button>
+    <p>But how did the fireflies know where to gather? Nobody told them. Each one follows a single rule, and you can try it yourself.</p>
+    <div class="night__row">
+      <button type="button" class="night__play" data-become>Be a firefly</button>
+      <button type="button" data-again>Play again</button>
+    </div>
   </div>
 </section>
 
@@ -315,11 +344,109 @@
     text-align: center;
   }
 
+  .night__row,
+  .night__fly {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .night__fly {
+    position: absolute;
+    inset: auto var(--space-4) var(--space-5);
+    justify-content: center;
+  }
+
+  .night button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .night__lot {
+    position: absolute;
+    left: 50%;
+    bottom: 6.5rem;
+    display: flex;
+    justify-content: space-between;
+    width: min(22rem, 76%);
+    height: 2.2rem;
+    padding-inline: var(--space-3);
+    align-items: center;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    border-radius: var(--radius-md);
+    background-color: rgb(12 18 30 / 0.85);
+    transform: translateX(-50%);
+  }
+
+  .night__lot i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: inherit;
+    background-color: #4d8f3a;
+  }
+
+  .night__lot b {
+    position: absolute;
+    top: -6px;
+    bottom: -6px;
+    width: 5px;
+    margin-left: -2px;
+    border-radius: 3px;
+    background-color: #fff;
+    box-shadow: 0 0 0 2px #0b111c;
+  }
+
+  .night__lot span {
+    position: relative;
+  }
+
+  .night__compare {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: min(34rem, calc(100% - 2rem));
+    padding: var(--space-5);
+    border-radius: var(--radius-md);
+    background-color: rgb(8 13 23 / 0.88);
+    max-height: calc(100% - 1rem);
+    overflow-y: auto;
+    transform: translate(-50%, -50%);
+  }
+
+  .night__pair {
+    display: flex;
+    gap: var(--space-4);
+    max-width: 26rem;
+    margin-block: var(--space-3);
+  }
+
+  .night__pair figure {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .night__pair canvas {
+    display: block;
+    width: 100%;
+    border-radius: var(--radius-md);
+  }
+
+  .night__pair figcaption {
+    margin-top: var(--space-1);
+    font-size: var(--text-sm);
+  }
+
+  .night__compare .night__row {
+    margin-top: var(--space-4);
+  }
+
   /* what is on screen in each mode */
   .night:not([data-mode='title']) .night__start,
   .night:not([data-mode='none']) .night__none,
   .night:not([data-mode='play']) :is(.night__call, .night__top),
-  .night:not([data-mode='play'], [data-mode='dawn'], [data-mode='over']) .night__tools {
+  .night:not([data-mode='fly']) :is(.night__fly, .night__lot),
+  .night:not([data-mode='play'], [data-mode='dawn'], [data-mode='over'], [data-mode='fly']) .night__tools {
     display: none;
   }
 
@@ -338,7 +465,7 @@
     margin-top: var(--space-3);
   }
 
-  .night__result button {
+  .night__result .night__row {
     margin-top: var(--space-5);
   }
 
@@ -407,6 +534,29 @@
 
     .night__tools button {
       pointer-events: auto;
+    }
+
+    .night[data-mode='fly'] .night__tools {
+      top: var(--space-3);
+      bottom: auto;
+    }
+
+    .night:has([data-compare]:not([hidden])) .night__tools {
+      display: none;
+    }
+
+    .night__fly {
+      inset-inline: var(--space-2);
+      gap: var(--space-2);
+    }
+
+    .night .night__fly button {
+      padding-inline: var(--space-4);
+      font-size: var(--text-sm);
+    }
+
+    .night__compare {
+      padding: var(--space-4);
     }
 
     .night .night__call {

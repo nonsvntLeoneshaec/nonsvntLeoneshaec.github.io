@@ -287,6 +287,28 @@ export function walker() {
 }
 export const LANTERN: Vec3 = [-0.47, 0.66, 0.42];
 
+/** A firefly, facing +z. About a metre long, so it can be seen from above. */
+export function firefly() {
+  const m = new Mesh();
+  const shell: Vec3 = [0.16, 0.12, 0.1];
+  m.ball(0, 0, -0.22, 0.2, 0.18, 0.32, 10, [0.85, 1, 0.3], 1);
+  m.ball(0, 0.02, 0.14, 0.17, 0.16, 0.2, 9, shell);
+  m.ball(0, 0.03, 0.38, 0.12, 0.11, 0.11, 8, [0.6, 0.2, 0.1]);
+  for (const x of [-1, 1]) {
+    m.ball(x * 0.34, 0.2, 0, 0.34, 0.02, 0.15, 9, [0.7, 0.8, 0.85], 0.25, 0.5);
+    m.tube([x * 0.05, 0.1, 0.45], [x * 0.16, 0.24, 0.62], 0.012, 0.008, 4, shell);
+  }
+  return m.done();
+}
+
+/** A pillar of light, one metre tall. The renderer stretches it. */
+export function pillar(col: Vec3) {
+  const m = new Mesh();
+  m.tube([0, 0, 0], [0, 1, 0], 0.42, 0.42, 14, col, 0.2);
+  m.tube([0, 0.995, 0], [0, 1, 0], 0.42, 0, 14, col, 0.45);
+  return m.done();
+}
+
 /** A sitting cat, facing +z. */
 export function cat(fur: Vec3, chest: Vec3) {
   const m = new Mesh();
