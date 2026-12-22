@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Prose from '../components/Prose.astro';
+import SignificantGame from '../components/significant/SignificantGame.astro';
+import { site } from '../site.config';
+
+const description = 'The data is pure noise. Can you get a significant result out of it anyway?';
+---
+
+<BaseLayout title={`Make It Significant — ${site.name}`} description={description}>
+  <div class="container significant-page">
+    <header class="page-header">
+      <h1 class="page-header__title">Make It Significant</h1>
+      <p class="page-header__desc">The data is pure noise: nothing affects anything. Get p below .05 anyway.</p>
+    </header>
+
+    <SignificantGame />
+
+    <Prose>
+      <h2>What just happened</h2>
+      <p>
+        A p-value below .05 is supposed to be a rare accident when nothing is going on: about 1 study in 20.
+        That promise holds for one analysis, chosen before looking. Every extra look at the data is another
+        ticket in the lottery, and nobody reading the paper knows how many you bought.
+      </p>
+      <p>
+        None of the buttons is absurd. Outliers do get removed, subgroups do differ, and more people are usually
+        better. The trouble starts when the p-value decides which button you press next. In 2011 three psychologists
+        named this freedom "researcher degrees of freedom" and showed how quickly it adds up
+        (<a href="https://doi.org/10.1177/0956797611417632">Simmons, Nelson &amp; Simonsohn, 2011</a>).
+      </p>
+
+      <h2>What helps</h2>
+      <ul>
+        <li><strong>Decide first.</strong> Write down the measure, the sample size and the exclusions before seeing any data. That's preregistration.</li>
+        <li><strong>Show everything.</strong> Three measures and one worked? Then the paper has three measures in it.</li>
+        <li><strong>Explore, then test.</strong> Digging around is how ideas are found. The idea just needs new data to prove itself.</li>
+      </ul>
+
+      <h2>The small print</h2>
+      <p>
+        Both groups are drawn from the same normal distribution, with the three measures correlated at .5 and early
+        birds and night owls assigned by coin flip. The test is Welch's t-test. "Remove outliers" drops
+        anyone more than two standard deviations from their group's mean. The studies aren't chosen to be winnable, so
+        now and then you'll get one that refuses to become significant. Everything runs in your browser.
+      </p>
+    </Prose>
+  </div>
+</BaseLayout>
+
+<style>
+  .significant-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .significant-page .page-header {
+    padding-block: 0 var(--space-6);
+  }
+
+  .significant-page .page-header__title {
+    font-size: clamp(var(--text-2xl), 5vw, 2.75rem);
+  }
+</style>

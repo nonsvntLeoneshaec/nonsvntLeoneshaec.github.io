@@ -1,0 +1,412 @@
+---
+/**
+ * The game on /significant/. Owned by Claude, like src/components/hero/.
+ * Designers: restyle through the tokens and the .sig* classes, but keep the data-* hooks.
+ */
+const people = [['all', 'Everyone'], ['early', 'Early birds'], ['late', 'Night owls']];
+const bars = [
+  ['plan', 'One analysis, chosen in advance'],
+  ['you', 'Your steps'],
+  ['all', 'Every button on this page'],
+];
+---
+
+<section class="sig" aria-label="Make it significant, a game" data-significant>
+  <div data-lab>
+    <h2 class="sig__question" tabindex="-1" data-question>&nbsp;</h2>
+    <div class="sig__grid">
+      <div class="sig__data">
+        <div class="sig__reading" data-reading aria-live="polite">
+          <span class="sig__p" data-p></span>
+          <span data-verdict></span>
+        </div>
+        <div class="sig__plot" data-plot></div>
+        <p class="sig__small">Each dot is a person. The upright mark is the group's mean; the line through it is the 95% confidence interval.</p>
+      </div>
+
+      <form class="sig__controls" onsubmit="return false">
+        <fieldset>
+          <legend>What did we measure?</legend>
+          {[0, 1, 2].map((i) => (
+            <label><input type="radio" name="measure" value={i} checked={i === 0} /><span></span></label>
+          ))}
+        </fieldset>
+        <fieldset>
+          <legend>Who counts?</legend>
+          {people.map(([value, label]) => (
+            <label><input type="radio" name="who" value={value} checked={value === 'all'} /><span>{label}</span></label>
+          ))}
+        </fieldset>
+        <fieldset>
+          <legend>Small adjustments</legend>
+          <label><input type="checkbox" data-trim /><span>Remove outliers</span></label>
+          <label><input type="checkbox" data-tail /><span>Say we predicted this direction</span></label>
+        </fieldset>
+        <button type="button" class="sig__button" data-more>Test 10 more per group</button>
+        <button type="button" class="sig__button" data-report>Give up and report nothing</button>
+      </form>
+
+      <details class="sig__notebook" open>
+        <summary>Lab notebook: <span data-count></span></summary>
+        <ol data-log></ol>
+      </details>
+    </div>
+  </div>
+
+  <div class="sig__paper" data-paper hidden>
+    <article class="sig__clipping" data-clipping>
+      <h2 class="sig__headline" tabindex="-1" data-headline></h2>
+      <p data-abstract></p>
+      <div data-omitted>
+        <h3>What the paper doesn't mention</h3>
+        <ul data-omissions></ul>
+      </div>
+    </article>
+
+    <div class="sig__reveal">
+      <canvas class="sig__field" data-field role="img" aria-label="Ten thousand simulated labs"></canvas>
+      <div class="sig__rates">
+        <h3>Now 10,000 other labs do the same</h3>
+        <p>
+          Each gets fresh random numbers and repeats <span data-steps></span>, stopping as soon as something
+          works. Every red square is a lab that found an effect that isn't there.
+        </p>
+        <dl>
+          {bars.map(([key, label]) => (
+            <div>
+              <dt>{label}</dt>
+              <dd>
+                <span class="sig__bar" aria-hidden="true"><span {...{ [`data-bar-${key}`]: true }}></span></span>
+                <strong {...{ [`data-rate-${key}`]: true }}></strong>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p class="sig__conclusion" data-conclusion></p>
+        <button type="button" class="sig__button sig__button--main" data-again>Start a new study</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { setupSignificant } from './game';
+
+  const root = document.querySelector<HTMLElement>('[data-significant]');
+  if (root) setupSignificant(root);
+</script>
+
+<style>
+  .sig {
+    scroll-margin-top: 6rem;
+  }
+
+  .sig__question {
+    font-size: var(--text-xl);
+    font-weight: 800;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .sig__question:focus-visible,
+  .sig__headline:focus-visible {
+    outline: none; /* focused by script to announce it, not a control */
+  }
+
+  .sig__grid {
+    display: grid;
+    gap: var(--space-6) var(--space-10);
+    margin-top: var(--space-5);
+  }
+
+  @media (min-width: 48rem) {
+    .sig__grid {
+      grid-template-columns: minmax(0, 1fr) 17rem;
+      grid-template-rows: auto 1fr;
+    }
+
+    .sig__controls {
+      grid-area: 1 / 2 / span 2;
+    }
+  }
+
+  .sig__data {
+    min-width: 0;
+  }
+
+  .sig__reading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    transition: background-color var(--transition-fast);
+  }
+
+  .sig__reading[data-hit='true'] {
+    background-color: color-mix(in srgb, var(--hero-4) 24%, var(--color-bg));
+    font-weight: 700;
+  }
+
+  .sig__p {
+    min-width: 5.2em;
+    font-size: var(--text-3xl);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sig__plot {
+    margin-top: var(--space-4);
+    min-height: 234px;
+  }
+
+  .sig__plot :global(svg) {
+    display: block;
+    max-width: 100%;
+  }
+
+  .sig__plot :global(.sig-dot--a) { fill: var(--hero-1); }
+  .sig__plot :global(.sig-dot--b) { fill: var(--hero-2); }
+  .sig__plot :global(.sig-dot) {
+    fill-opacity: 0.6;
+    stroke: var(--color-bg);
+    stroke-width: 1;
+  }
+  .sig__plot :global(.sig-dot--out) {
+    fill: none;
+    stroke: var(--color-text-muted);
+    stroke-width: 1.5;
+    stroke-dasharray: 2 2;
+  }
+  .sig__plot :global(.sig-ci) { stroke: var(--color-text); stroke-width: 2; }
+  .sig__plot :global(.sig-mean) { stroke: var(--color-text); stroke-width: 4; }
+  .sig__plot :global(.sig-label) { fill: var(--color-text); font-size: 15px; font-weight: 700; }
+  .sig__plot :global(.sig-sub),
+  .sig__plot :global(.sig-tick) { fill: var(--color-text-muted); font-size: 13px; font-weight: 400; }
+  .sig__plot :global(.sig-key--a) { fill: var(--hero-1); }
+  .sig__plot :global(.sig-key--b) { fill: var(--hero-2); }
+
+  .sig__small {
+    margin-top: var(--space-2);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .sig__controls {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .sig__controls fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: var(--text-sm);
+  }
+
+  .sig__controls legend {
+    padding: 0;
+    margin-bottom: var(--space-1);
+    font-weight: 700;
+  }
+
+  .sig__controls label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-block: 0.2rem;
+    cursor: pointer;
+  }
+
+  .sig__controls input {
+    width: 1.05rem;
+    height: 1.05rem;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: var(--color-accent);
+  }
+
+  .sig__button {
+    align-self: flex-start;
+    padding: var(--space-2) var(--space-5);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text);
+    background-color: transparent;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: background-color var(--transition-fast);
+  }
+
+  .sig__button:hover {
+    background-color: var(--color-surface-subtle);
+  }
+
+  .sig__button:disabled {
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+  }
+
+  .sig__button--main {
+    color: var(--color-accent-contrast);
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .sig__button--main:hover {
+    background-color: var(--color-accent-hover);
+  }
+
+  .sig__notebook {
+    min-width: 0;
+    font-size: var(--text-sm);
+  }
+
+  .sig__notebook summary {
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .sig__notebook ol {
+    max-height: 11rem;
+    overflow-y: auto;
+    margin: var(--space-2) 0 0;
+    padding-left: 2.2rem;
+    color: var(--color-text-muted);
+  }
+
+  .sig__notebook :global(strong) {
+    display: inline-block;
+    min-width: 5.2em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sig__notebook :global(li[data-hit='true']) {
+    color: var(--color-text);
+    font-weight: 700;
+  }
+
+  .sig__paper {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-10);
+  }
+
+  .sig__paper[hidden],
+  .sig [data-lab][hidden] {
+    display: none;
+  }
+
+  .sig__clipping {
+    padding: var(--space-6);
+    border-block: 3px double var(--color-text);
+    background-color: var(--color-surface);
+  }
+
+  .sig__headline {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(var(--text-2xl), 5vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .sig__clipping p {
+    max-width: var(--width-prose);
+    margin-top: var(--space-4);
+    font-family: Georgia, "Times New Roman", serif;
+  }
+
+  .sig__clipping h3,
+  .sig__rates h3 {
+    font-size: var(--text-lg);
+    font-weight: 700;
+    line-height: var(--leading-tight);
+  }
+
+  .sig__clipping h3 {
+    margin-top: var(--space-6);
+  }
+
+  .sig__clipping ul {
+    margin: var(--space-2) 0 0;
+    padding-left: 1.3rem;
+  }
+
+  .sig__reveal {
+    display: grid;
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  @media (min-width: 48rem) {
+    .sig__reveal {
+      grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+    }
+  }
+
+  .sig__field {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+  }
+
+  .sig__rates {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .sig__rates dl {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .sig__rates dt {
+    font-size: var(--text-sm);
+  }
+
+  .sig__rates dd {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .sig__rates dd strong {
+    min-width: 3.4em;
+    font-size: var(--text-lg);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sig__bar {
+    flex: 1;
+    height: 0.75rem;
+    overflow: hidden;
+    border-radius: 0 4px 4px 0;
+    background-color: var(--color-surface-subtle);
+  }
+
+  .sig__bar span {
+    display: block;
+    height: 100%;
+    background-color: var(--hero-2);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .sig__conclusion {
+    font-weight: 700;
+  }
+</style>
