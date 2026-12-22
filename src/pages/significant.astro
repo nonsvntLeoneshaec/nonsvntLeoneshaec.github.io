@@ -2,29 +2,35 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Prose from '../components/Prose.astro';
 import SignificantGame from '../components/significant/SignificantGame.astro';
+import WhaleGame from '../components/significant/WhaleGame.astro';
 import { site } from '../site.config';
 
-const description = 'The data is pure noise. Can you get a significant result out of it anyway?';
+const description = 'Whale song has no effect on you. Find one anyway.';
 ---
 
 <BaseLayout title={`Make It Significant — ${site.name}`} description={description}>
   <div class="container significant-page">
     <header class="page-header">
       <h1 class="page-header__title">Make It Significant</h1>
-      <p class="page-header__desc">The data is pure noise: nothing affects anything. Get p below .05 anyway.</p>
+      <p class="page-header__desc">Whale song has no effect on you. Find one anyway.</p>
     </header>
 
-    <SignificantGame />
+    <WhaleGame />
+
+    <details class="expert">
+      <summary>Know what a p-value is? Try the expert version</summary>
+      <SignificantGame />
+    </details>
 
     <Prose>
-      <h2>What just happened</h2>
+      <h2>The same thing, in statistics</h2>
       <p>
         A p-value below .05 is supposed to be a rare accident when nothing is going on: about 1 study in 20.
         That promise holds for one analysis, chosen before looking. Every extra look at the data is another
         ticket in the lottery, and nobody reading the paper knows how many you bought.
       </p>
       <p>
-        None of the buttons is absurd. Outliers do get removed, subgroups do differ, and more people are usually
+        Researchers rarely test twenty silly skills. They do it by accident, with one study and many ways to analyse it, which is what the expert version lets you try. None of its buttons is absurd. Outliers do get removed, subgroups do differ, and more people are usually
         better. The trouble starts when the p-value decides which button you press next. In 2011 three psychologists
         named this freedom "researcher degrees of freedom" and showed how quickly it adds up
         (<a href="https://doi.org/10.1177/0956797611417632">Simmons, Nelson &amp; Simonsohn, 2011</a>).
@@ -39,7 +45,8 @@ const description = 'The data is pure noise. Can you get a significant result ou
 
       <h2>The small print</h2>
       <p>
-        Both groups are drawn from the same normal distribution, with the three measures correlated at .5 and early
+        Every card is a real t-test on random numbers, 20 people against 20, and lights up when p is below .05.
+        In the expert version both groups are drawn from the same normal distribution, with the three measures correlated at .5 and early
         birds and night owls assigned by coin flip. The test is Welch's t-test. "Remove outliers" drops
         anyone more than two standard deviations from their group's mean. The studies aren't chosen to be winnable, so
         now and then you'll get one that refuses to become significant. Everything runs in your browser.
@@ -53,6 +60,21 @@ const description = 'The data is pure noise. Can you get a significant result ou
     display: flex;
     flex-direction: column;
     gap: var(--space-8);
+  }
+
+  .expert {
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .expert summary {
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .expert[open] summary {
+    margin-bottom: var(--space-6);
   }
 
   .significant-page .page-header {

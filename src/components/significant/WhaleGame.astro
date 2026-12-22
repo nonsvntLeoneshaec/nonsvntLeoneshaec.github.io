@@ -1,0 +1,236 @@
+---
+/** The simple game at the top of /significant/. Owned by Claude. Keep the data-* hooks. */
+const skills = [
+  'chess', 'parking', 'spelling', 'juggling', 'whistling',
+  'cooking', 'typing', 'drawing', 'reading maps', 'telling jokes',
+  'finding keys', 'folding shirts', 'waking up', 'catching a ball', 'picking melons',
+  'keeping secrets', 'guessing ages', 'learning French', 'packing bags', 'opening jars',
+];
+---
+
+<section class="whale" aria-label="The whale song game" data-whale>
+  <div>
+  <p class="whale__status" aria-live="polite" data-status>Does whale song make you better at any of these? Tap a card to test it.</p>
+  <div class="whale__cards">
+    {skills.map((skill) => (
+      <button type="button" class="whale__card" data-card={skill}>
+        <span class="whale__skill">{skill}</span>
+        <span class="whale__result" data-result>Test it</span>
+      </button>
+    ))}
+  </div>
+  </div>
+
+  <div class="whale__end" tabindex="-1" data-end hidden>
+    <div class="whale__news" data-news>
+      <p class="whale__paper">The Daily News</p>
+      <p class="whale__headline" data-headline></p>
+    </div>
+    <p class="whale__truth" data-truth></p>
+    <div class="whale__why">
+      <div class="whale__labs" role="img" data-labs></div>
+      <div>
+        <p>
+          Every test has a 1 in 20 chance of a false alarm. Turn over enough cards and sooner or later one lights up.
+        </p>
+        <p>
+          Here are 100 labs that each tested all 20 cards. Green ones found an
+          "effect". <strong data-found></strong> Whale song still does nothing.
+        </p>
+        <button type="button" class="whale__again" data-again>Play again</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { setupWhale } from './whale';
+
+  const root = document.querySelector<HTMLElement>('[data-whale]');
+  if (root) setupWhale(root);
+</script>
+
+<style>
+  .whale,
+  .whale__end {
+    scroll-margin-top: 6.5rem;
+  }
+
+  .whale__status {
+    font-size: var(--text-xl);
+    font-weight: 800;
+    line-height: var(--leading-tight);
+  }
+
+  .whale__cards {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+
+  .whale__card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 5.5rem;
+    padding: var(--space-3);
+    font: inherit;
+    text-align: left;
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+
+  .whale__card:hover:enabled {
+    background-color: var(--color-surface-subtle);
+  }
+
+  .whale__card:disabled {
+    cursor: default;
+  }
+
+  .whale__skill {
+    font-weight: 700;
+    line-height: var(--leading-tight);
+  }
+
+  .whale__skill::first-letter {
+    text-transform: uppercase;
+  }
+
+  .whale__result {
+    font-size: var(--text-sm);
+    color: var(--color-accent);
+  }
+
+  .whale__card[data-state='miss'],
+  .whale__card[data-state='']:disabled {
+    border-color: var(--color-border);
+  }
+
+  .whale__card[data-state='miss'] {
+    background-color: var(--color-surface-subtle);
+  }
+
+  .whale__card[data-state='miss'] .whale__result,
+  .whale__card[data-state='']:disabled .whale__result {
+    color: var(--color-text-muted);
+  }
+
+  .whale__card[data-state='hit'] {
+    border-color: var(--hero-4);
+    background-color: color-mix(in srgb, var(--hero-4) 30%, var(--color-bg));
+  }
+
+  .whale__card[data-state='hit'] .whale__result {
+    font-weight: 800;
+    color: var(--color-text);
+  }
+
+  .whale__end {
+    margin-top: var(--space-8);
+    outline: none; /* focused by script to announce the ending */
+  }
+
+  .whale__news {
+    padding: var(--space-5) var(--space-6) var(--space-6);
+    text-align: center;
+    font-family: Georgia, "Times New Roman", serif;
+    border-block: 3px double var(--color-text);
+    background-color: var(--color-surface);
+  }
+
+  .whale__paper {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .whale__headline {
+    margin-top: var(--space-2);
+    font-size: clamp(var(--text-2xl), 5vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .whale__truth {
+    margin-top: var(--space-6);
+    font-size: var(--text-xl);
+    font-weight: 800;
+    line-height: var(--leading-tight);
+    text-wrap: balance;
+  }
+
+  .whale__why {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-5);
+    align-items: center;
+  }
+
+  .whale__why p + p {
+    margin-top: var(--space-3);
+  }
+
+  .whale__labs {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 4px;
+    width: 100%;
+    max-width: 15rem;
+  }
+
+  .whale__labs :global(span) {
+    aspect-ratio: 1;
+    border-radius: 3px;
+    background-color: var(--color-border-strong);
+  }
+
+  .whale__labs :global(span[data-hit='true']) {
+    background-color: var(--hero-4);
+  }
+
+  .whale__again {
+    margin-top: var(--space-5);
+    padding: var(--space-3) var(--space-6);
+    font: inherit;
+    font-weight: 700;
+    color: var(--color-accent-contrast);
+    background-color: var(--color-accent);
+    border: 0;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+  }
+
+  .whale__again:hover {
+    background-color: var(--color-accent-hover);
+  }
+
+  @media (min-width: 40rem) {
+    .whale__why {
+      grid-template-columns: 15rem minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .whale__cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-2);
+    }
+
+    .whale__card {
+      min-height: 4.25rem;
+    }
+
+    .whale__status {
+      position: sticky; /* the running count stays in sight */
+      top: 5.4rem;
+      padding-block: var(--space-2);
+      background-color: var(--color-bg);
+    }
+  }
+</style>
