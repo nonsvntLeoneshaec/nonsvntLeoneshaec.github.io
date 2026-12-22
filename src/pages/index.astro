@@ -13,6 +13,18 @@ const featuredProjects = (await getProjects())
   .filter((p) => p.data.featured)
   .slice(0, 3)
   .map(toProjectSummary);
+const plays = [
+  {
+    href: '/predict/',
+    title: 'Can you surprise this page?',
+    desc: 'It will try to guess your next move. You have 30 seconds to throw it off.',
+  },
+  {
+    href: '/film/',
+    title: 'Before the Note',
+    desc: 'A short film with music, about hearing a note before it comes.',
+  },
+];
 const recentPhotos = (await getPhotos()).slice(0, 6);
 ---
 
@@ -26,14 +38,18 @@ const recentPhotos = (await getPhotos()).slice(0, 6);
   </HeroStage>
 
   <div class="container page-stack home-sections">
-    <a class="play" href="/predict/">
-      <span class="play__dots" aria-hidden="true"></span>
-      <span class="play__text">
-        <strong class="play__title">Can you surprise this page?</strong>
-        <span class="play__desc">It will try to guess your next move. You have 30 seconds to throw it off.</span>
-      </span>
-      <span class="play__go" aria-hidden="true">→</span>
-    </a>
+    <section class="plays" aria-label="Things to play with">
+      {plays.map((item, i) => (
+        <a class="play" href={item.href} style={`--item-color: var(--hero-${i ? 2 : 5})`}>
+          <span class="play__dots" aria-hidden="true"></span>
+          <span class="play__text">
+            <strong class="play__title">{item.title}</strong>
+            <span class="play__desc">{item.desc}</span>
+          </span>
+          <span class="play__go" aria-hidden="true">→</span>
+        </a>
+      ))}
+    </section>
 
     {featuredProjects.length > 0 && (
       <section aria-label="What I'm working on">
@@ -93,6 +109,12 @@ const recentPhotos = (await getPhotos()).slice(0, 6);
     margin-top: var(--space-12);
   }
 
+  .plays {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--space-6);
+  }
+
   .play {
     position: relative;
     isolation: isolate;
@@ -107,7 +129,6 @@ const recentPhotos = (await getPhotos()).slice(0, 6);
     background-color: var(--color-bg);
     color: var(--color-text);
     text-decoration: none;
-    --item-color: var(--hero-5);
     transition: transform var(--transition-lift), box-shadow var(--transition-lift);
   }
 
@@ -123,7 +144,7 @@ const recentPhotos = (await getPhotos()).slice(0, 6);
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: radial-gradient(circle, var(--hero-5) 1.6px, transparent 2px) 0 0 / 18px 18px;
+    background: radial-gradient(circle, var(--item-color) 1.6px, transparent 2px) 0 0 / 18px 18px;
     mask-image: linear-gradient(to right, transparent 45%, #000);
     opacity: 0.5;
   }

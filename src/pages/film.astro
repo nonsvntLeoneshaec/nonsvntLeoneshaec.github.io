@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Prose from '../components/Prose.astro';
+import FilmPlayer from '../components/film/FilmPlayer.astro';
+import { LINES } from '../components/film/film-score';
+import { site } from '../site.config';
+
+const description = 'A short film with music, about hearing a note before it comes.';
+---
+
+<BaseLayout title={`Before the Note — ${site.name}`} description={description}>
+  <div class="container film-page">
+    <header class="page-header">
+      <h1 class="page-header__title">Before the Note</h1>
+      <p class="page-header__desc">A film about hearing a note before it comes. A minute and a half, best with headphones.</p>
+    </header>
+
+    <FilmPlayer />
+
+    <Prose>
+      <h2>What you just heard</h2>
+      <p><em>Watch it first. This part gives the ending away.</em></p>
+      <p>
+        <strong>The bell.</strong> It repeats 24 times, a little quieter each time. Brains do something similar
+        without any help: the response to a repeated sound or picture tends to shrink. It's called repetition suppression.
+      </p>
+      <p>
+        <strong>The missing note.</strong> The melody plays four times. The fifth time, it doesn't. Nothing
+        reaches your ears at that moment, and yet it can feel like something happened. Brain recordings show it too:
+        when an expected sound is left out, there is often a response around the time it should have come.
+      </p>
+      <p>
+        <strong>The face.</strong> The cloud at the very beginning and the face at the end are the same squares in
+        the same places. Only the viewing angle changes. Go back to the start and try to see it now.
+      </p>
+      <p>
+        If you'd like to be the one who breaks the pattern, there's <a href="/predict/">a page that tries to guess
+        your next move</a>.
+      </p>
+
+      <h2>The words in the film</h2>
+      <ul>
+        {LINES.map(([, , text]) => <li>{text}</li>)}
+      </ul>
+    </Prose>
+  </div>
+</BaseLayout>
+
+<style>
+  .film-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  /* the film matters more than the title here: keep the header short */
+  .film-page .page-header {
+    padding-block: 0 var(--space-6);
+  }
+
+  .film-page .page-header__title {
+    font-size: clamp(var(--text-2xl), 5vw, 2.75rem);
+  }
+</style>
