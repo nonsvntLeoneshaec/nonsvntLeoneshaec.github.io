@@ -29,6 +29,11 @@ const plays = [
     title: 'Make It Significant',
     desc: 'Whale song has no effect on you. Find one anyway.',
   },
+  {
+    href: '/fog/',
+    title: 'A Cat in the Fog',
+    desc: 'Listen, change your mind, and knock on the right door.',
+  },
 ];
 const recentPhotos = (await getPhotos()).slice(0, 6);
 ---
@@ -45,7 +50,7 @@ const recentPhotos = (await getPhotos()).slice(0, 6);
   <div class="container page-stack home-sections">
     <section class="plays" aria-label="Things to play with">
       {plays.map((item, i) => (
-        <a class="play" href={item.href} style={`--item-color: var(--hero-${[5, 2, 4][i % 3]})`}>
+        <a class="play" href={item.href} style={`--item-color: var(--hero-${[5, 2, 4, 1][i % 4]})`}>
           <span class="play__dots" aria-hidden="true"></span>
           <span class="play__text">
             <strong class="play__title">{item.title}</strong>
@@ -116,7 +121,7 @@ const recentPhotos = (await getPhotos()).slice(0, 6);
 
   .plays {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
     gap: var(--space-6);
   }
 

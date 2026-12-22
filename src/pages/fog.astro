@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Prose from '../components/Prose.astro';
+import FogWalk from '../components/fog/FogWalk.astro';
+import { site } from '../site.config';
+
+const description = 'Your cat is somewhere in the fog. Listen, change your mind, and knock on the right door.';
+---
+
+<BaseLayout title={`A Cat in the Fog — ${site.name}`} description={description}>
+  <div class="container fog-page">
+    <header class="page-header">
+      <h1 class="page-header__title">A Cat in the Fog</h1>
+      <p class="page-header__desc">Listen as often as you like. Knock on as few doors as you can.</p>
+    </header>
+
+    <FogWalk />
+
+    <Prose>
+      <h2>The same thing, with the proper names</h2>
+      <p>The bars you started with are the <strong>prior</strong>: what you believed before any clue.</p>
+      <p>
+        The yellow bars are the <strong>likelihood</strong>. They answer a backwards-sounding question: if the cat
+        were at this house, how often would I hear exactly this meow?
+      </p>
+      <p>
+        Multiply the two, house by house, then rescale so that everything adds up to 100%. The result is the
+        <strong>posterior</strong>, the new blue bars. When the next meow comes, it becomes the prior, and you do it again.
+      </p>
+      <blockquote><p>posterior = prior × likelihood ÷ (the sum over all houses)</p></blockquote>
+      <p>
+        An empty house is a clue too. Its likelihood is zero, so its bar drops to nothing and the others share
+        what it had.
+      </p>
+
+      <h2>Why walk at all?</h2>
+      <p>
+        With 11 houses, that sum is easy. With twenty unknowns that can each take 11 values, there are more
+        combinations than anyone could ever add up. The walk avoids the sum: it only asks how high one spot is
+        compared with the next, and in that ratio the sum cancels out.
+      </p>
+      <p>
+        "Always go up, sometimes go down" is the Metropolis rule, published in 1953
+        (<a href="https://doi.org/10.1063/1.1699114">Metropolis et al., 1953</a>). Going down in proportion to the
+        height is what makes the footprints settle into the shape of the hill, and not just gather at the top.
+        The first steps depend on where you started, so real analyses usually throw them away.
+      </p>
+
+      <h2>The small print</h2>
+      <p>
+        The cat really is placed by the bars you see at the start, and each meow is misplaced by about one and a half
+        houses. So the percentages are honest: over many games, a house marked 30% has the cat about 30% of the time.
+        Everything runs in your browser.
+      </p>
+    </Prose>
+  </div>
+</BaseLayout>
+
+<style>
+  .fog-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .fog-page .page-header {
+    padding-block: 0 var(--space-6);
+  }
+
+  .fog-page .page-header__title {
+    font-size: clamp(var(--text-2xl), 5vw, 2.75rem);
+  }
+</style>
