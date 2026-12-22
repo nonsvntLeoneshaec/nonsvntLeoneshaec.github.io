@@ -1,55 +1,63 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Prose from '../components/Prose.astro';
+import NightGame from '../components/fog/NightGame.astro';
 import FogWalk from '../components/fog/FogWalk.astro';
 import { site } from '../site.config';
 
-const description = 'Your cat is somewhere in the fog. Listen, change your mind, and knock on the right door.';
+const description = 'Five cats are out in the fog. Call them, follow the fireflies, and bring them home before sunrise.';
 ---
 
 <BaseLayout title={`A Cat in the Fog — ${site.name}`} description={description}>
   <div class="container fog-page">
     <header class="page-header">
       <h1 class="page-header__title">A Cat in the Fog</h1>
-      <p class="page-header__desc">Listen as often as you like. Knock on as few doors as you can.</p>
+      <p class="page-header__desc">Call the cats, follow the fireflies, and bring everyone home before sunrise.</p>
     </header>
 
-    <FogWalk />
+    <NightGame />
+
+    <details class="slow">
+      <summary>Prefer it slow? The same idea on a street of 11 houses, step by step</summary>
+      <FogWalk />
+    </details>
 
     <Prose>
       <h2>The same thing, with the proper names</h2>
-      <p>The bars you started with are the <strong>prior</strong>: what you believed before any clue.</p>
+      <p>The glow you started with is the <strong>prior</strong>: what you believed before any clue.</p>
       <p>
-        The yellow bars are the <strong>likelihood</strong>. They answer a backwards-sounding question: if the cat
-        were at this house, how often would I hear exactly this meow?
+        The wave of light after a meow is the <strong>likelihood</strong>. It answers a backwards-sounding question: if
+        the cat were at this spot, how often would I hear exactly this meow?
       </p>
       <p>
-        Multiply the two, house by house, then rescale so that everything adds up to 100%. The result is the
-        <strong>posterior</strong>, the new blue bars. When the next meow comes, it becomes the prior, and you do it again.
+        Multiply the two, spot by spot, then rescale so that everything adds up to 100%. The result is the
+        <strong>posterior</strong>, the new glow. When the next meow comes, it becomes the prior, and you do it again.
       </p>
-      <blockquote><p>posterior = prior × likelihood ÷ (the sum over all houses)</p></blockquote>
+      <blockquote><p>posterior = prior × likelihood ÷ (the sum over all spots)</p></blockquote>
       <p>
-        An empty house is a clue too. Its likelihood is zero, so its bar drops to nothing and the others share
+        An empty clearing is a clue too. Its likelihood is zero, so its glow goes out and the other spots share
         what it had.
       </p>
 
-      <h2>Why walk at all?</h2>
+      <h2>Why fireflies?</h2>
       <p>
-        With 11 houses, that sum is easy. With twenty unknowns that can each take 11 values, there are more
-        combinations than anyone could ever add up. The walk avoids the sum: it only asks how high one spot is
-        compared with the next, and in that ratio the sum cancels out.
+        On one small island, that sum is easy. With twenty unknowns that can each take a hundred values, there are
+        more combinations than anyone could ever add up. A firefly avoids the sum: it only asks how likely one
+        spot is compared with another, and in that ratio the sum cancels out.
       </p>
       <p>
-        "Always go up, sometimes go down" is the Metropolis rule, published in 1953
-        (<a href="https://doi.org/10.1063/1.1699114">Metropolis et al., 1953</a>). Going down in proportion to the
-        height is what makes the footprints settle into the shape of the hill, and not just gather at the top.
-        The first steps depend on where you started, so real analyses usually throw them away.
+        "Always go somewhere likelier, sometimes go somewhere less likely" is the Metropolis rule, published in 1953
+        (<a href="https://doi.org/10.1063/1.1699114">Metropolis et al., 1953</a>). Accepting a worse spot in
+        proportion to how likely it is makes the swarm settle into the shape of the belief, and not just gather at
+        its peak. The first moves depend on where a firefly started, so real analyses usually throw them away.
       </p>
 
       <h2>The small print</h2>
       <p>
-        The cat really is placed by the bars you see at the start, and each meow is misplaced by about one and a half
-        houses. So the percentages are honest: over many games, a house marked 30% has the cat about 30% of the time.
+        Each cat really is placed by the glow you see before you call, and never right next to you. A meow's direction
+        is off by about 20 degrees, and its distance is rough. So the fireflies are honest: over many games, a spot
+        that holds 30% of the belief has the cat about 30% of the time. The island, the house and the cats are
+        modeled in code.
         Everything runs in your browser.
       </p>
     </Prose>
@@ -61,6 +69,21 @@ const description = 'Your cat is somewhere in the fog. Listen, change your mind,
     display: flex;
     flex-direction: column;
     gap: var(--space-8);
+  }
+
+  .slow {
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .slow summary {
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .slow[open] summary {
+    margin-bottom: var(--space-6);
   }
 
   .fog-page .page-header {
