@@ -3,7 +3,7 @@ import { BLOCKS, BLOCK_SIZE, Chain, blockCentre, blocks, match, type Offer } fro
 import { Renderer, type Frame } from './night-gl';
 import { LANTERN, type Vec3 } from './night-mesh';
 import { NightSound } from './night-sound';
-import { Belief, FLIES, HALF, HOUSES, N, SEE, answer, centre, collide, fits, height, smooth, type Clue } from './night-world';
+import { Belief, FLIES, HALF, HOUSES, N, SEE, answer, cellOf, centre, collide, fits, height, smooth, type Clue } from './night-world';
 
 const CATS = 5;
 const NIGHT = 120; // seconds
@@ -339,6 +339,9 @@ export function setupNight(root: HTMLElement) {
   // --- being a firefly: the same map as after the first call, but explored blind, two spots at a time
   let chain: Chain | null = null;
   let island: Float64Array = belief.p; // the map the firefly is not allowed to see
+  let habit: Float64Array = belief.p; // the two numbers behind each pillar: how often cats are there (0 to 10) …
+  let suits: Float64Array = belief.p; // … and how well the spot fits the meow (0 to 1)
+  let intro = false; // the card that explains the pillars is open
   let offer: Offer | null = null;
   let luck = 0;
   let went: boolean | null = null; // the verdict on the current offer
@@ -377,14 +380,31 @@ export function setupNight(root: HTMLElement) {
     settling = 2;
   }
 
+  /** Splits a map into its two numbers. Returns the tallest pillar when the best fit counts as 1. */
+  function scale({ before, clue: c }: { before: Float64Array; clue: Clue }) {
+    const often = Math.max(...before);
+    habit = before.map((v) => (v / often) * 10);
+    suits = habit.map((v, k) => (v > 0 ? fits(c, ...centre(k)) : 0));
+    const best = Math.max(...suits);
+    suits = suits.map((v) => v / best);
+    return habit.reduce((top, v, k) => Math.max(top, v * suits[k]), 0);
+  }
+
   function becomeFirefly() {
-    if (first) island = first.after;
-    else {
+    let from = first as { before: Float64Array; clue: Clue; after: Float64Array } | null;
+    // without a call to go by, make one up whose meow points at a place cats like, so the numbers are easy to read
+    for (let i = 0; !from || (!first && i < 40 && scale(from) < 3); i++) {
       const any = new Belief();
       any.hide(0, 0);
-      any.hear(answer(any.cat.x, any.cat.z, 0, 0, Math.random));
-      island = any.p;
+      const before = any.p.slice();
+      const heard = answer(any.cat.x, any.cat.z, 0, 0, Math.random);
+      any.hear(heard);
+      from = { before, clue: heard, after: any.p };
     }
+    island = from.after;
+    // only ratios matter, so the second number is scaled to make the tallest pillar 10
+    const tallest = scale(from);
+    suits = suits.map((v) => (v * 10) / tallest);
     chain = new Chain(island);
     [bug.x, bug.z] = [chain.x, chain.z];
     bug.from = [bug.x, bug.z];
@@ -399,20 +419,68 @@ export function setupNight(root: HTMLElement) {
     showTrail();
     $('result').hidden = $('compare').hidden = true;
     setMode('fly');
-    say('Now you are a firefly. Bright spots are where the cat may be, but it is dark: you only see the spot you are on.', 60);
+    intro = true;
+    $('caption').textContent = '';
+    $('why').hidden = false;
+    $('why').scrollTop = 0;
     buttons();
     camera(1);
-    canvas.focus({ preventScroll: true });
+    $('go').focus({ preventScroll: true });
     root.scrollIntoView({ block: 'start' });
     start();
+  }
+
+  function closeIntro() {
+    intro = false;
+    $('why').hidden = true;
+    say('This is the pillar at your spot. The others are hidden in the dark, so try one.', 60);
+    buttons();
+  }
+
+  /** The sum behind one pillar, written next to it. */
+  function tag(name: string, on: boolean, px: number, pz: number, tall: number, side: number) {
+    const el = $(name);
+    el.hidden = !on;
+    if (!on) return;
+    const k = cellOf(px, pz);
+    const short = (v: number) => Number(v.toPrecision(v < 0.01 ? 1 : 2));
+    const two = (v: number) => (v === 0 ? '0' : v < 0.001 ? '<0.001' : String(short(v)));
+    const [a, b] = k < 0 ? [0, 0] : [habit[k], suits[k]];
+    const [ra, rb] = [short(a), short(b)]; // so that the sum on screen adds up
+    const rows = el.querySelectorAll('b');
+    rows[0].textContent = two(a);
+    rows[1].textContent = `× ${two(b)}`;
+    rows[2].textContent = `= ${two(ra * rb)}`;
+    // from the world to the screen
+    const f = [look[0] - cam[0], look[1] - cam[1], look[2] - cam[2]];
+    const len = Math.hypot(...f);
+    const flat = Math.hypot(f[0], f[2]);
+    const r = [-f[2] / flat, f[0] / flat];
+    const d = [px - cam[0], Math.max(-0.9, height(px, pz)) + tall / 2 - cam[1], pz - cam[2]];
+    const depth = (d[0] * f[0] + d[1] * f[1] + d[2] * f[2]) / len;
+    const right = d[0] * r[0] + d[2] * r[1];
+    const up = (d[1] * flat * flat - (d[0] * f[0] + d[2] * f[2]) * f[1]) / (flat * len);
+    const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+    const half = w / 2 / gfx.tanX;
+    const sx = w / 2 + (right / depth) * half;
+    const sy = h / 2 - (up / depth) * half;
+    const [ew, eh] = [el.offsetWidth, el.offsetHeight];
+    if (w < 520) { // no room beside the pillars: both sums sit side by side below them
+      el.style.left = side < 0 ? '8px' : `${w - ew - 8}px`;
+      el.style.top = `${h - eh - 158}px`;
+      return;
+    }
+    const left = side < 0 ? sx - ew - 22 : sx + 22;
+    el.style.left = `${Math.max(8, Math.min(w - ew - 8, left))}px`;
+    el.style.top = `${Math.max(120, Math.min(h - eh - 150, sy - eh / 2))}px`;
   }
 
   function buttons() {
     const busy = offer !== null || rushing > 0;
     $<HTMLButtonElement>('try').disabled = busy;
     $<HTMLButtonElement>('many').disabled = busy;
-    $('try').hidden = lightOn || chain!.steps >= 60;
-    $('many').hidden = lightOn;
+    $('try').hidden = intro || lightOn || chain!.steps >= 60;
+    $('many').hidden = intro || lightOn;
     $('many').textContent = chain!.steps < MANY ? 'Try 3,000 spots' : 'Try 3,000 more';
     $('try').classList.toggle('night__play', tries < 4 && chain!.steps < MANY);
     $('many').classList.toggle('night__play', tries >= 4 && chain!.steps < MANY);
@@ -420,7 +488,7 @@ export function setupNight(root: HTMLElement) {
   }
 
   function tryOne() {
-    if (mode !== 'fly' || chain!.steps >= 60 || offer || rushing > 0 || lightOn) return;
+    if (mode !== 'fly' || intro || chain!.steps >= 60 || offer || rushing > 0 || lightOn) return;
     offer = chain!.offer();
     luck = Math.random();
     went = null;
@@ -428,9 +496,9 @@ export function setupNight(root: HTMLElement) {
     tries += 1;
     bug.from = [bug.x, bug.z];
     const r = offer.ratio;
-    if (r >= 1) say('The next spot is brighter. Always go.', 60);
-    else if (r === 0) say('The next spot is pitch dark: water, a wall or a tree. Never go.', 60);
-    else say(`The next spot is only ${Math.max(1, Math.round(r * 100))}% as bright. Go ${Math.max(1, Math.round(r * 100))}% of the time…`, 60);
+    if (r >= 1) say('The next pillar is taller: the cat is more likely there. Always go.', 60);
+    else if (r === 0) say('The next spot has no pillar: the cat cannot be there. Never go.', 60);
+    else say(`The next pillar is only ${Math.max(1, Math.round(r * 100))}% as tall. Go ${Math.max(1, Math.round(r * 100))}% of the time…`, 60);
     buttons();
   }
 
@@ -470,7 +538,7 @@ export function setupNight(root: HTMLElement) {
         leaveLight(c.x, c.z);
         showTrail();
         sound.stop(c.level(), 0);
-        if (offer.ratio > 0 && offer.ratio < 1) say(went ? 'The lot says go, even though it is darker.' : 'The lot says stay. Staying leaves another light here.', 60);
+        if (offer.ratio > 0 && offer.ratio < 1) say(went ? 'The lot says go, even though it is less likely there.' : 'The lot says stay. Staying leaves another light here.', 60);
       }
       if (went) {
         const t = smooth(0, 0.8, trying - verdictAt);
@@ -552,7 +620,7 @@ export function setupNight(root: HTMLElement) {
       // from the south, so that the island lies the same way round as on the maps
       const [mx, mz] = offer ? [(offer.x + bug.from[0]) / 2, (offer.z + bug.from[1]) / 2] : [bug.x, bug.z]; // keep both pillars in view
       to = [mx * (1 - e), (g + 23) * (1 - e) + 92 * far * e, (mz + 21) * (1 - e) + 48 * far * e];
-      at = [mx * (1 - e), (g + 1.5) * (1 - e), (mz + 2) * (1 - e) + (portrait ? 14 : 0) * e];
+      at = [mx * (1 - e), (g + 1.5) * (1 - e), (mz + (portrait ? 5 : 2)) * (1 - e) + (portrait ? 14 : 0) * e];
     } else {
       const t = yaw + Math.PI + (still.matches ? 0 : (dawnAt + Math.max(0, time - overSince)) * 0.02);
       const lift = smooth(0, DAWN, dawnAt);
@@ -605,6 +673,11 @@ export function setupNight(root: HTMLElement) {
         if (went) perch = here + (tall - here) * smooth(0, 0.8, trying - (r >= 1 ? 0.9 : 2.1));
       }
     }
+    const [here, next] = [pillars.find((p) => !p.next), pillars.find((p) => p.next)];
+    const tags = flying && !intro && rushing === 0;
+    const across = next && here && next.x < here.x ? -1 : 1;
+    tag('here', tags && !!here, here?.x ?? 0, here?.z ?? 0, here?.tall ?? 0, -across);
+    tag('next', tags && !!next && trying > 0.3, next?.x ?? 0, next?.z ?? 0, next?.tall ?? 0, across);
     const float = still.matches ? 0 : Math.sin(time * 3) * 0.12;
     const spot: Vec3 = [bug.x, ground + perch + 0.7 + float, bug.z];
     gfx.render({
@@ -666,6 +739,7 @@ export function setupNight(root: HTMLElement) {
   }
   root.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (mode === 'fly' && intro) return;
     if (mode === 'fly' && e.code === 'Space' && !(e.target instanceof HTMLButtonElement)) {
       e.preventDefault();
       if (!e.repeat) tryOne();
@@ -711,7 +785,7 @@ export function setupNight(root: HTMLElement) {
     begin(sound.on);
   }));
   root.querySelectorAll('[data-become]').forEach((el) => el.addEventListener('click', becomeFirefly));
-  for (const [name, action] of [['try', tryOne], ['many', flyMany], ['light', lightUp], ['fly-on', flyOn]] as const) {
+  for (const [name, action] of [['go', closeIntro], ['try', tryOne], ['many', flyMany], ['light', lightUp], ['fly-on', flyOn]] as const) {
     $(name).addEventListener('click', () => {
       action();
       canvas.focus({ preventScroll: true });

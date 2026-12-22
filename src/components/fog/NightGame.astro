@@ -32,6 +32,46 @@
       <button type="button" class="night__play" data-light hidden>Turn on the light</button>
     </div>
 
+    {[['here', 'Here'], ['next', 'Next']].map(([id, name]) => (
+      <div class={`night__tag night__tag--${id}`} aria-hidden="true" hidden {...{ [`data-${id}`]: '' }}>
+        <strong>{name}</strong>
+        <p><span>Cats like it</span><b></b></p>
+        <p><span>Fits the meow</span><b></b></p>
+        <p><span>Height</span><b></b></p>
+      </div>
+    ))}
+
+    <div class="night__compare" data-why hidden>
+      <p class="night__pitch">The taller the light, the likelier the cat.</p>
+      <p>Every spot on the island has a pillar of light. Its height is two numbers, multiplied:</p>
+      <table class="night__sum">
+        <thead>
+          <tr><th scope="col">Spot</th><th scope="col">Cats like it</th><th scope="col">Fits the meow</th><th scope="col">Height</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">House, toward the meow</th><td>6</td><td>× 0.5</td><td>= 3</td></tr>
+          <tr><th scope="row">Woods, toward the meow</th><td>2</td><td>× 0.5</td><td>= 1</td></tr>
+          <tr><th scope="row">House, wrong way</th><td>6</td><td>× 0.01</td><td>= 0.06</td></tr>
+        </tbody>
+      </table>
+      <p>To be tall, a pillar needs both. That is <strong>Bayes' rule</strong>.</p>
+      <div class="night__row">
+        <button type="button" class="night__play" data-go>Fly</button>
+      </div>
+      <details>
+        <summary>Why multiply?</summary>
+        <p>
+          Picture 100 nights. The cat spends 60 of them by the house and 20 in the woods. From either place, half the
+          nights would sound like tonight: 30 nights and 10 nights. On the other 20 it is too far away to sound like
+          this. So tonight is one of those 40 nights, and the house is 3 times as likely as the woods.
+        </p>
+        <p>
+          The answer is only as good as the two numbers. Here they are right, because the game hides its cats by them.
+          In real life they are assumptions.
+        </p>
+      </details>
+    </div>
+
     <div class="night__compare" data-compare hidden>
       <p class="night__pitch">You drew the map without ever seeing it.</p>
       <div class="night__pair">
@@ -413,6 +453,76 @@
     transform: translate(-50%, -50%);
   }
 
+  .night__compare p + p {
+    margin-top: var(--space-2);
+  }
+
+  .night__compare details {
+    margin-top: var(--space-4);
+  }
+
+  .night__compare summary {
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .night__sum {
+    width: 100%;
+    margin-block: var(--space-3);
+    font-size: var(--text-sm);
+    line-height: 1.35;
+    border-collapse: collapse;
+  }
+
+  .night__sum :is(th, td) {
+    padding: var(--space-2) var(--space-1);
+    text-align: right;
+    vertical-align: baseline;
+    border-bottom: 1px solid rgb(255 255 255 / 0.2);
+  }
+
+  .night__sum th {
+    font-weight: 400;
+  }
+
+  .night__sum th:first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+
+  .night__sum td {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .night__tag {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+    white-space: nowrap;
+    border-left: 4px solid #ffcf5c;
+    border-radius: 6px;
+    background-color: rgb(8 13 23 / 0.8);
+    pointer-events: none;
+  }
+
+  .night__tag--next {
+    border-color: #9fd0ff;
+  }
+
+  .night__tag p {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .night__tag p:last-child {
+    border-top: 1px solid rgb(255 255 255 / 0.35);
+  }
+
   .night__pair {
     display: flex;
     gap: var(--space-4);
@@ -445,7 +555,7 @@
   .night:not([data-mode='title']) .night__start,
   .night:not([data-mode='none']) .night__none,
   .night:not([data-mode='play']) :is(.night__call, .night__top),
-  .night:not([data-mode='fly']) :is(.night__fly, .night__lot),
+  .night:not([data-mode='fly']) :is(.night__fly, .night__lot, .night__tag),
   .night:not([data-mode='play'], [data-mode='dawn'], [data-mode='over'], [data-mode='fly']) .night__tools {
     display: none;
   }
@@ -541,7 +651,7 @@
       bottom: auto;
     }
 
-    .night:has([data-compare]:not([hidden])) .night__tools {
+    .night:has(.night__compare:not([hidden])) .night__tools {
       display: none;
     }
 
@@ -556,7 +666,21 @@
     }
 
     .night__compare {
-      padding: var(--space-4);
+      padding: var(--space-3) var(--space-4);
+      font-size: var(--text-sm);
+    }
+
+    .night__sum {
+      margin-block: var(--space-2);
+    }
+
+    .night__tag {
+      width: calc(50% - 12px);
+      padding: var(--space-2);
+    }
+
+    .night__tag p {
+      gap: var(--space-1);
     }
 
     .night .night__call {
