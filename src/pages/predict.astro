@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Prose from '../components/Prose.astro';
+import PredictStage from '../components/predict/PredictStage.astro';
+import { site } from '../site.config';
+
+const description = 'This page tries to guess your next move. You have 30 seconds to throw it off.';
+---
+
+<BaseLayout title={`Can you surprise this page? — ${site.name}`} description={description}>
+  <div class="container predict-page">
+    <header class="page-header">
+      <h1 class="page-header__title">Can you surprise this page?</h1>
+      <p class="page-header__desc">
+        This page tries to guess your next move. Don't let it.
+      </p>
+    </header>
+
+    <PredictStage />
+
+    <Prose>
+      <h2>Things to try</h2>
+      <ul>
+        <li>Draw the same circle over and over, then suddenly don't.</li>
+        <li>Try to be completely random. It's harder than it sounds: hands like habits.</li>
+        <li>Turn the sound on. While the page guesses right, you play in tune.</li>
+        <li>Open "Change how it thinks", push the slider to "What it expects", then change direction. The page takes longer to believe you.</li>
+      </ul>
+
+      <h2>How it guesses</h2>
+      <p>
+        The page starts out knowing nothing about you. One part of it follows your momentum: if you're
+        curving left, you'll probably keep curving left. Another part looks for earlier moments when you moved
+        like this, and expects the same thing to happen next. Whichever has been more reliable lately gets more say.
+      </p>
+      <p>
+        That's a toy version of a big idea about the brain: that it keeps predicting what comes next, and pays
+        most attention to the part it got wrong. How firmly it holds a prediction is called precision, and the
+        slider is a rough stand-in for it. My project <a href="/projects/prediction-precision-and-facial-expressions/">Faces
+        that don't fit</a> asks a related question about faces.
+      </p>
+
+      <h2>What the percentage means</h2>
+      <p>
+        It compares how far off the guesses were with how far you moved. Near 0%, the page knew where you were
+        going. Near 100%, it might as well have guessed you'd stay put. It's a game, not a psychological test,
+        and it says nothing about your personality.
+      </p>
+      <p>Your movements stay in this browser tab. Nothing is sent or stored.</p>
+    </Prose>
+  </div>
+</BaseLayout>
+
+<style>
+  .predict-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  /* the field matters more than the title here: keep the header short */
+  .predict-page .page-header {
+    padding-block: 0 var(--space-6);
+  }
+
+  .predict-page .page-header__title {
+    font-size: clamp(var(--text-2xl), 5vw, 2.75rem);
+  }
+</style>

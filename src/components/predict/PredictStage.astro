@@ -1,0 +1,335 @@
+---
+/**
+ * The interactive part of /predict/. Owned by Claude, like src/components/hero/.
+ * Designers: restyle through the tokens and the .predict* classes, but keep the data-* hooks.
+ */
+---
+
+<section class="predict" aria-label="Prediction game" data-predict>
+  <div class="predict__stage">
+    <canvas
+      class="predict__field"
+      data-field
+      tabindex="0"
+      role="img"
+      aria-label="A field of dots. Move the pointer over it, drag a finger, or use the arrow keys, and the page will try to predict your path."
+    ></canvas>
+    <p class="predict__hint" data-hint>
+      <span class="predict__hint-mouse">Move your mouse here to start</span>
+      <span class="predict__hint-touch">Drag a finger here to start</span>
+    </p>
+    <p class="predict__guide" role="status" data-guide hidden></p>
+    <div class="predict__progress" aria-hidden="true"><span data-progress></span></div>
+  </div>
+
+  <div class="predict__panel">
+    <div class="predict__reading">
+      <p class="predict__status" data-status>Waiting for you to move.</p>
+      <div class="predict__meter" aria-hidden="true"><span data-meter></span></div>
+      <p class="predict__small">Surprise, right now</p>
+    </div>
+
+    <details class="predict__trust">
+      <summary>Change how it thinks</summary>
+      <label for="predict-trust">What should the page rely on?</label>
+      <input id="predict-trust" type="range" min="0" max="100" value="50" data-trust />
+      <p class="predict__small predict__ends"><span>What it sees</span><span>What it expects</span></p>
+    </details>
+
+    <div class="predict__buttons">
+      <button type="button" class="predict__button predict__button--main" aria-pressed="false" data-sound>
+        <span data-label>Play sound</span>
+      </button>
+      <button type="button" class="predict__button" data-restart>Start over</button>
+    </div>
+  </div>
+
+  <dialog class="predict__result" aria-labelledby="predict-name" data-result>
+    <canvas
+      class="predict__portrait"
+      data-portrait
+      role="img"
+      aria-label="Your portrait: the path you drew, with a ray from each point to where the page expected you."
+    ></canvas>
+    <div class="predict__verdict">
+      <p class="predict__score"><span data-score></span> <span class="predict__unit">unpredictable</span></p>
+      <h2 class="predict__name" id="predict-name" data-name></h2>
+      <p data-text></p>
+      <p class="predict__small">The white line is you. Each ray runs from where you were to where the page expected you.</p>
+      <div class="predict__buttons">
+        <button type="button" class="predict__button predict__button--main" data-save>Save the picture</button>
+        <button type="button" class="predict__button" data-again>Try again</button>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  import { setupPredict } from './predict-stage';
+
+  const root = document.querySelector<HTMLElement>('[data-predict]');
+  if (root) setupPredict(root);
+</script>
+
+<style>
+  .predict {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .predict__stage {
+    position: relative;
+    overflow: hidden;
+    /* leaves room for the site header and the title, so the whole field is on screen at once */
+    height: clamp(20rem, calc(100svh - 24rem), 38rem);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-bg);
+  }
+
+  .predict__field {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: none;
+    touch-action: none;
+  }
+
+  .predict__field:focus-visible {
+    outline-offset: calc(-1 * var(--focus-ring-width));
+    border-radius: var(--radius-lg);
+  }
+
+  .predict__guide {
+    position: absolute;
+    top: var(--space-4);
+    left: 50%;
+    translate: -50% 0;
+    width: max-content;
+    max-width: calc(100% - 2 * var(--space-4));
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--text-base);
+    font-weight: 700;
+    line-height: var(--leading-snug);
+    text-align: center;
+    text-wrap: balance;
+    background-color: color-mix(in srgb, var(--color-bg) 88%, transparent);
+    border-radius: var(--radius-md);
+    pointer-events: none;
+  }
+
+  .predict__guide[hidden] {
+    display: none;
+  }
+
+  .predict__hint {
+    position: absolute;
+    left: 50%;
+    bottom: var(--space-6);
+    translate: -50% 0;
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    pointer-events: none;
+  }
+
+  .predict__hint[hidden] {
+    display: none;
+  }
+
+  .predict__hint-touch {
+    display: none;
+  }
+
+  @media (hover: none) {
+    .predict__hint-touch {
+      display: inline;
+    }
+    .predict__hint-mouse {
+      display: none;
+    }
+  }
+
+  .predict__progress {
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--stripe-height);
+    pointer-events: none;
+  }
+
+  .predict__progress span,
+  .predict__meter span {
+    display: block;
+    height: 100%;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .predict__progress span {
+    background: var(--gradient-stripe);
+  }
+
+  .predict__panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-6) var(--space-8);
+    align-items: start;
+  }
+
+  .predict__status,
+  .predict__trust label {
+    display: block;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .predict__trust summary {
+    width: fit-content;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .predict__trust label {
+    margin-top: var(--space-3);
+  }
+
+  .predict__meter {
+    height: 0.5rem;
+    margin-block: var(--space-3) var(--space-2);
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface-subtle);
+  }
+
+  .predict__meter span {
+    background: var(--hero-2);
+  }
+
+  .predict__trust input {
+    display: block;
+    width: 100%;
+    height: 0.5rem;
+    margin-block: var(--space-3) var(--space-2);
+    accent-color: var(--color-accent);
+    cursor: pointer;
+  }
+
+  .predict__small {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .predict__ends {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .predict__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .predict__button {
+    padding: var(--space-2) var(--space-4);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-text);
+    background-color: transparent;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: background-color var(--transition-fast);
+  }
+
+  .predict__button:hover {
+    background-color: var(--color-surface-subtle);
+  }
+
+  .predict__button--main {
+    color: var(--color-accent-contrast);
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .predict__button--main:hover {
+    background-color: var(--color-accent-hover);
+  }
+
+  .predict__button[aria-pressed='true'] {
+    color: var(--color-accent);
+    background-color: var(--color-accent-soft);
+  }
+
+  .predict__result {
+    margin: auto;
+    width: min(52rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    padding: var(--space-6);
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .predict__result[open] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-6) var(--space-8);
+  }
+
+  .predict__result::backdrop {
+    background: rgb(0 0 0 / 0.55);
+  }
+
+  .predict__portrait {
+    flex: 1 1 15rem;
+    min-width: 0;
+    max-width: min(24rem, 100%);
+    margin-inline: auto;
+    height: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .predict__verdict {
+    flex: 1 1 16rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .predict__score {
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .predict__unit {
+    font-size: var(--text-base);
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--color-text-muted);
+  }
+
+  .predict__name {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    line-height: var(--leading-tight);
+  }
+
+  .predict__verdict .predict__buttons {
+    margin-top: var(--space-3);
+  }
+</style>

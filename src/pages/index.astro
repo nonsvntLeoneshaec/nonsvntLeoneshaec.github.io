@@ -26,6 +26,15 @@ const recentPhotos = (await getPhotos()).slice(0, 6);
   </HeroStage>
 
   <div class="container page-stack home-sections">
+    <a class="play" href="/predict/">
+      <span class="play__dots" aria-hidden="true"></span>
+      <span class="play__text">
+        <strong class="play__title">Can you surprise this page?</strong>
+        <span class="play__desc">It will try to guess your next move. You have 30 seconds to throw it off.</span>
+      </span>
+      <span class="play__go" aria-hidden="true">→</span>
+    </a>
+
     {featuredProjects.length > 0 && (
       <section aria-label="What I'm working on">
         <SectionHeading title="What I'm working on" href="/projects/" />
@@ -82,6 +91,72 @@ const recentPhotos = (await getPhotos()).slice(0, 6);
 
   .home-sections {
     margin-top: var(--space-12);
+  }
+
+  .play {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    text-decoration: none;
+    --item-color: var(--hero-5);
+    transition: transform var(--transition-lift), box-shadow var(--transition-lift);
+  }
+
+  .play:hover,
+  .play:focus-visible {
+    color: var(--color-text);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+  }
+
+  /* the dot field from the page itself, coming into view towards the right */
+  .play__dots {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(circle, var(--hero-5) 1.6px, transparent 2px) 0 0 / 18px 18px;
+    mask-image: linear-gradient(to right, transparent 45%, #000);
+    opacity: 0.5;
+  }
+
+  .play__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .play__title {
+    font-size: var(--text-xl);
+    font-weight: 800;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.02em;
+  }
+
+  .play__desc {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    max-width: 48ch;
+  }
+
+  .play__go {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-full);
+    background: var(--color-accent);
+    color: var(--color-accent-contrast);
+    font-size: var(--text-lg);
   }
 
   .photo-strip {
