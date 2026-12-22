@@ -14,33 +14,47 @@ const bars = [
 <section class="sig" aria-label="Make it significant, a game" data-significant>
   <div data-lab>
     <h2 class="sig__question" tabindex="-1" data-question>&nbsp;</h2>
+    <p class="sig__mission">
+      You run the lab. The true answer is no: the scores are random numbers. But journals like results
+      with <strong>p below .05</strong>, so keep changing the analysis until you get one.
+    </p>
+
+    <div class="sig__reading" data-reading>
+      <div class="sig__score" aria-live="polite">
+        <span class="sig__p" data-p></span>
+        <span data-verdict></span>
+      </div>
+      <div class="sig__meter" aria-hidden="true">
+        <span class="sig__goal">below .05</span>
+        <span class="sig__needle" data-needle></span>
+      </div>
+      <p class="sig__hint" data-hint></p>
+    </div>
+    <p class="sig__small" data-meaning></p>
+
     <div class="sig__grid">
       <div class="sig__data">
-        <div class="sig__reading" data-reading aria-live="polite">
-          <span class="sig__p" data-p></span>
-          <span data-verdict></span>
-        </div>
         <div class="sig__plot" data-plot></div>
         <p class="sig__small">Each dot is a person. The upright mark is the group's mean; the line through it is the 95% confidence interval.</p>
       </div>
 
       <form class="sig__controls" onsubmit="return false">
-        <fieldset>
-          <legend>What did we measure?</legend>
+        <fieldset data-try="measure">
+          <legend>Switch to another test score</legend>
           {[0, 1, 2].map((i) => (
             <label><input type="radio" name="measure" value={i} checked={i === 0} /><span></span></label>
           ))}
         </fieldset>
-        <fieldset>
-          <legend>Who counts?</legend>
+        <fieldset data-try="who">
+          <legend>Count only some people</legend>
           {people.map(([value, label]) => (
             <label><input type="radio" name="who" value={value} checked={value === 'all'} /><span>{label}</span></label>
           ))}
         </fieldset>
-        <fieldset>
-          <legend>Small adjustments</legend>
-          <label><input type="checkbox" data-trim /><span>Remove outliers</span></label>
-          <label><input type="checkbox" data-tail /><span>Say we predicted this direction</span></label>
+        <fieldset data-try="adjust">
+          <legend>Bend the rules a little</legend>
+          <label><input type="checkbox" data-trim /><span>Remove people with extreme scores</span></label>
+          <label><input type="checkbox" data-tail /><span>Claim we predicted this direction (halves p)</span></label>
         </fieldset>
         <button type="button" class="sig__button" data-more>Test 10 more per group</button>
         <button type="button" class="sig__button" data-report>Give up and report nothing</button>
@@ -54,6 +68,7 @@ const bars = [
   </div>
 
   <div class="sig__paper" data-paper hidden>
+    <p class="sig__truth" data-truth></p>
     <article class="sig__clipping" data-clipping>
       <h2 class="sig__headline" tabindex="-1" data-headline></h2>
       <p data-abstract></p>
@@ -135,15 +150,97 @@ const bars = [
     min-width: 0;
   }
 
-  .sig__reading {
+  .sig__mission {
+    max-width: var(--width-prose);
+    margin-top: var(--space-3);
+  }
+
+  .sig__score {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--space-1) var(--space-4);
+  }
+
+  /* p from 1 (left) to .001 (right) on a log scale; .05 sits at 43.4% */
+  .sig__meter {
+    position: relative;
+    height: 1.4rem;
+    margin-top: var(--space-2);
+    border-radius: 4px;
+    background-color: var(--color-border);
+  }
+
+  .sig__goal {
+    position: absolute;
+    inset: 0 0 0 43.4%;
+    display: grid;
+    place-items: center;
+    border-radius: 0 4px 4px 0;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    background-color: color-mix(in srgb, var(--hero-4) 40%, var(--color-bg));
+  }
+
+  .sig__needle {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    left: 0;
+    width: 5px;
+    margin-left: -2px;
+    border-radius: 3px;
+    background-color: var(--color-text);
+    box-shadow: 0 0 0 2px var(--color-bg);
+    transition: left 300ms ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sig__needle {
+      transition: none;
+    }
+  }
+
+  .sig__hint {
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+
+  .sig__controls fieldset[data-next='true'],
+  .sig__button[data-next='true'] {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 6px;
+    border-radius: var(--radius-md);
+  }
+
+  .sig__button[data-next='true'] {
+    outline-offset: 3px;
+    border-radius: var(--radius-full);
+  }
+
+  .sig__truth {
+    font-size: var(--text-xl);
+    font-weight: 800;
+    line-height: var(--leading-tight);
+    text-wrap: balance;
+  }
+
+  .sig__reading {
+    position: sticky; /* the score stays in sight while the buttons are pressed */
+    top: 4.25rem;
+    z-index: 2;
+    margin-top: var(--space-5);
     padding: var(--space-3) var(--space-4);
     border-radius: var(--radius-md);
     background-color: var(--color-surface);
     transition: background-color var(--transition-fast);
+  }
+
+  @media (max-width: 40rem) {
+    .sig__reading {
+      top: 5.5rem;
+    }
   }
 
   .sig__reading[data-hit='true'] {

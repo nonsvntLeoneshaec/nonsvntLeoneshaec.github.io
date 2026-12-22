@@ -37,6 +37,8 @@ export function setupSignificant(root: HTMLElement) {
   let study: Study = newStudy();
   let choice: Choice = { ...FIRST };
   let log: { choice: Choice; p: number }[] = [];
+  let overnight: Choice[] = []; // analyses the assistant ran when the player got stuck
+  let before = 0; // the p-value before the latest change, 0 at the start of a study
   let run = 0; // cancels a simulation that is no longer wanted
 
   const same = (a: Choice, b: Choice) => JSON.stringify(a) === JSON.stringify(b);
@@ -51,6 +53,8 @@ export function setupSignificant(root: HTMLElement) {
     study = newStudy();
     choice = { ...FIRST };
     log = [];
+    before = 0;
+    overnight = [];
     paper.hidden = true;
     $('lab').hidden = false;
     $('question').textContent = story.question;
@@ -70,7 +74,13 @@ export function setupSignificant(root: HTMLElement) {
     if (!log.some((entry) => same(entry.choice, choice))) log.push({ choice: { ...choice }, p: result.p });
     const hit = result.p < ALPHA;
     $('p').textContent = `p ${showP(result.p)}`;
-    $('verdict').textContent = hit ? 'Significant! Publish before it goes away.' : 'Not significant. Try something else?';
+    const moved = before === 0 || Math.abs(result.p - before) < 0.0005 ? '' : result.p < before ? 'Closer. ' : 'Further away. ';
+    before = result.p;
+    $('verdict').textContent = hit ? 'You got it! Now publish.' : `${moved}Not below .05 yet.`;
+    $('needle').style.left = `${Math.min(100, (Math.log10(result.p) / -3) * 100)}%`;
+    const times = 100 * result.p;
+    $('meaning').textContent = `What p means: if nothing is going on, a gap at least this big${choice.oneTailed ? ' in this direction' : ''} still turns up ${times < 1 ? 'less than once' : times < 1.5 ? 'about once' : `about ${times < 10 ? +times.toFixed(1) : Math.round(times)} times`} in 100 studies.`;
+    suggest(hit);
     $('reading').dataset.hit = String(hit);
     report.textContent = hit ? 'Publish it' : 'Give up and report nothing';
     report.classList.toggle('sig__button--main', hit);
@@ -88,6 +98,36 @@ export function setupSignificant(root: HTMLElement) {
     }));
     notebook.scrollTop = notebook.scrollHeight;
     draw(result);
+  }
+
+  /** Points at one control worth trying next, so nobody has to guess what the buttons are for. */
+  function suggest(hit: boolean) {
+    const tried = (f: (c: Choice) => boolean) => log.some((e) => f(e.choice));
+    let next = '';
+    let text = '';
+    if (hit) [next, text] = ['report', 'Next: press "Publish it" to see your paper, and what it is worth.'];
+    else if (![0, 1, 2].every((m) => tried((c) => c.measure === m))) [next, text] = ['measure', 'Next: switch to another test score. Maybe that one works.'];
+    else if (!tried((c) => c.who === 'early') || !tried((c) => c.who === 'late')) [next, text] = ['who', 'Next: count only the early birds, or only the night owls.'];
+    else if (!tried((c) => c.trim) || !tried((c) => c.oneTailed)) [next, text] = ['adjust', 'Next: bend the rules a little.'];
+    else if (choice.n < MAX) [next, text] = ['more', 'Next: test more people, then look again.'];
+    else {
+      // out of ideas: the assistant tries every remaining combination on the same data
+      overnight = EVERYTHING.filter((c) => c.n === choice.n);
+      const best = overnight
+        .map((c) => ({ c, p: analyse(study, c)?.p ?? 1 }))
+        .reduce((a, b) => (b.p < a.p ? b : a));
+      if (best.p < ALPHA) {
+        const { measure, who, trim: cut } = best.c;
+        text = `Your assistant tried everything overnight. This works: ${[cap(story.measures[measure]), cap(WHO[who]), `extreme scores ${cut ? 'removed' : 'kept'}`, 'direction "predicted"'].join(', ')}.`;
+      } else {
+        next = 'report';
+        text = 'Your assistant tried everything overnight and nothing works. This noise wins: give up.';
+      }
+    }
+    $('hint').textContent = text;
+    root.querySelectorAll<HTMLElement>('[data-try]').forEach((el) => (el.dataset.next = String(el.dataset.try === next)));
+    more.dataset.next = String(next === 'more');
+    report.dataset.next = String(next === 'report');
   }
 
   function draw(result: Result) {
@@ -121,6 +161,7 @@ export function setupSignificant(root: HTMLElement) {
     const measure = story.measures[choice.measure];
     const among = choice.who === 'all' ? '' : ` in ${WHO[choice.who]}`;
     const verb = `${up ? 'boost' : 'harm'}${story.plural ? '' : 's'}`;
+    $('truth').textContent = hit ? 'You did it. Your paper is out, and its effect does not exist.' : 'You stopped without a result.';
     $('clipping').dataset.hit = String(hit);
     $('headline').textContent = hit ? `${story.cause} ${verb} ${measure}${among}` : 'Rejected: "The results are not interesting."';
     const [a, b] = result.groups;
@@ -139,6 +180,7 @@ export function setupSignificant(root: HTMLElement) {
       choice.n > FIRST.n ? `We checked the result first and kept adding people until we liked it.` : '',
       choice.who !== 'all' ? `Focusing on ${WHO[choice.who]} was not the plan.` : '',
       choice.trim && a.dropped.length + b.dropped.length > 0 ? `${count(a.dropped.length + b.dropped.length, 'person', 'people')} did not fit and had to go.` : '',
+      overnight.length > 0 ? `An assistant tried ${overnight.length} combinations overnight to find this one.` : '',
       choice.oneTailed ? 'The direction was "predicted" after seeing the data.' : '',
     ].filter(Boolean) : [];
     if (hit && omitted.length === 0) omitted.push('Nothing, actually. You got lucky on the first try, which happens to about 1 lab in 20.');
@@ -149,7 +191,7 @@ export function setupSignificant(root: HTMLElement) {
     paper.hidden = false;
     $('headline').focus({ preventScroll: true });
     root.scrollIntoView({ block: 'start' });
-    void reveal(log.map((e) => e.choice));
+    void reveal([...log.map((e) => e.choice), ...overnight]);
   }
 
   /** 10,000 other labs with fresh noise repeat exactly these steps, stopping at the first success. */
@@ -187,7 +229,7 @@ export function setupSignificant(root: HTMLElement) {
       await new Promise((r) => window.setTimeout(r, 16));
       if (mine !== run) return;
     }
-    const text = `${found.you.toLocaleString('en')} of 10,000 labs found a "significant" effect by repeating ${path.length === 1 ? 'your single analysis' : 'your steps'}. All of them are wrong.`;
+    const text = `${found.you.toLocaleString('en')} of 10,000 labs found a "significant" effect by repeating ${path.length === 1 ? 'your single analysis' : 'your steps'}. All of them are wrong. That is the trick this page is about: try enough analyses and noise will look like a discovery.`;
     $('conclusion').textContent = text;
     field.setAttribute('aria-label', text);
   }
