@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Prose from '../components/Prose.astro';
+import BottleSea from '../components/bottle/BottleSea.astro';
+import { site } from '../site.config';
+
+const description = 'Put a message in a bottle, guess where the currents will take it, and send it to someone as a link.';
+---
+
+<BaseLayout title={`Message in a Bottle — ${site.name}`} description={description}>
+  <div class="container bottle-page">
+    <header class="page-header">
+      <h1 class="page-header__title">Message in a Bottle</h1>
+      <p class="page-header__desc">Throw it in, guess where it lands, and let someone find it.</p>
+    </header>
+
+    <BottleSea />
+
+    <Prose>
+      <h2>One bottle, or a thousand</h2>
+      <p>
+        Nobody can say where a single bottle will go. A small swirl on the third day can decide between Alaska and
+        Hawaiʻi. So your circle is less a prediction than a confession: this is how sure I am.
+      </p>
+      <p>
+        Throw a thousand from the same beach and the luck of each one stops mattering. What is left is a pattern: this
+        coast often, that one rarely, some never. Working out chances by rolling the dice many times is called the
+        <strong>Monte Carlo method</strong>, after the casino.
+      </p>
+
+      <h2>Two that really drifted</h2>
+      <p>
+        The bath toys went overboard on 10 January 1992, on the way from Hong Kong to Tacoma. Oceanographers Curtis
+        Ebbesmeyer and James Ingraham fed the finds into a computer model of the ocean's surface
+        (<a href="https://en.wikipedia.org/wiki/Friendly_Floatees_spill">the story of the spill</a>).
+      </p>
+      <p>
+        The gin bottle left the Paula on 12 June 1886 and turned up near Wedge Island on 21 January 2018. The captain's
+        journal has an entry for the throw
+        (<a href="https://www.guinnessworldrecords.com/world-records/oldest-message-in-a-bottle">Guinness World Records</a>,
+        <a href="https://en.wikipedia.org/wiki/Message_in_a_bottle">more bottles on Wikipedia</a>).
+      </p>
+
+      <h2>The small print</h2>
+      <p>
+        The currents here are the big, well-known ones, such as the Kuroshio and the Gulf Stream, drawn by hand along
+        their usual paths, with random swirls on top. There are no seasons and no storms, and
+        the map is too coarse for Gibraltar, so a bottle thrown into the Mediterranean stays there. In short, please don't navigate by it.
+      </p>
+      <p>
+        No message is sent to or kept by this site. It lives in the part of the link after the #, which browsers don't
+        pass on to the server. That also means a lost link is a lost bottle, and that "do not open until" is a promise,
+        not a lock.
+      </p>
+    </Prose>
+  </div>
+</BaseLayout>
+
+<style>
+  .bottle-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .bottle-page .page-header {
+    padding-block: 0 var(--space-6);
+  }
+
+  .bottle-page .page-header__title {
+    font-size: clamp(var(--text-2xl), 5vw, 2.75rem);
+  }
+</style>

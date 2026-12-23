@@ -34,6 +34,11 @@ const plays = [
     title: 'A Cat in the Fog',
     desc: 'A 3D game: call the cats, follow the fireflies, beat the sunrise.',
   },
+  {
+    href: '/bottle/',
+    title: 'Message in a Bottle',
+    desc: 'Guess where the currents will take it, and send it to someone as a link.',
+  },
 ];
 const recentPhotos = (await getPhotos()).slice(0, 6);
 ---
@@ -50,7 +55,7 @@ const recentPhotos = (await getPhotos()).slice(0, 6);
   <div class="container page-stack home-sections">
     <section class="plays" aria-label="Things to play with">
       {plays.map((item, i) => (
-        <a class="play" href={item.href} style={`--item-color: var(--hero-${[5, 2, 4, 1][i % 4]})`}>
+        <a class="play" href={item.href} style={`--item-color: var(--hero-${[5, 2, 4, 1, 3][i % 5]})`}>
           <span class="play__dots" aria-hidden="true"></span>
           <span class="play__text">
             <strong class="play__title">{item.title}</strong>
@@ -140,6 +145,11 @@ const recentPhotos = (await getPhotos()).slice(0, 6);
     color: var(--color-text);
     text-decoration: none;
     transition: transform var(--transition-lift), box-shadow var(--transition-lift);
+  }
+
+  /* an odd one out gets the whole row */
+  .play:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .play:hover,
