@@ -69,6 +69,7 @@ export function setupBottle(root: HTMLElement) {
 
   // --- panels: one at a time
   function show(name: string | null) {
+    for (const el of all('erase')) el.textContent = 'Erase this letter';
     for (const el of all('panel')) el.hidden = el.dataset.panel !== name;
     root.dataset.open = name ?? '';
     if (name) (root.querySelector<HTMLElement>(`[data-panel="${name}"] [data-first]`) ?? canvas).focus({ preventScroll: true });
@@ -88,6 +89,7 @@ export function setupBottle(root: HTMLElement) {
     answering = false;
     stops = [];
     say('');
+    $('gone').hidden = true;
     setMode('shore');
     show(null);
     arrive();
@@ -512,6 +514,21 @@ export function setupBottle(root: HTMLElement) {
     history.replaceState(null, '', location.pathname);
     toShore();
     write();
+  });
+  // clears everything this page holds; it cannot reach the visitor's chats or browser history
+  for (const el of all('erase')) el.addEventListener('click', () => {
+    if (el.textContent !== 'Erase for good?') {
+      el.textContent = 'Erase for good?';
+      return;
+    }
+    history.replaceState(null, '', location.pathname);
+    link = '';
+    text.value = name.value = until.value = '';
+    count();
+    $<HTMLInputElement>('link').value = '';
+    for (const key of ['message', 'signed', 'origin']) $(key).textContent = '';
+    toShore();
+    $('gone').hidden = false;
   });
   for (const el of all('find')) el.addEventListener('click', () => {
     sound.mark();

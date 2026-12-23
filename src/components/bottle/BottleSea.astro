@@ -10,6 +10,7 @@
 
   <div class="sea__title">
     <p class="sea__pitch">Put a message in a bottle.<br />See where the sea takes it.</p>
+    <p data-gone hidden>The letter is gone from this page. The link may still be in your chats and browser history, so delete it there too.</p>
     <p data-broken hidden>The writing in this link has washed out. Ask for it again?</p>
     <button type="button" class="sea__main" data-write>Write a message</button>
   </div>
@@ -99,10 +100,11 @@
       <input type="text" readonly aria-label="Link to this bottle" data-link />
       <button type="button" class="sea__main" data-copy data-first>Copy the link</button>
     </div>
-    <p class="sea__small" data-mine>Whoever opens the link finds your bottle. The message is inside the link itself, so anyone who has the link can read it.</p>
+    <p class="sea__small" data-mine>The sea is a calculation and a story. Your bottle reaches someone only when you send them this link, and anyone who has the link can read it.</p>
     <div class="sea__row">
       <button type="button" data-mine data-thousand>Throw 1,000 more</button>
       <button type="button" data-mine data-back>Back to the beach</button>
+      <button type="button" data-mine data-erase>Erase this letter</button>
       <button type="button" class="sea__main" data-theirs data-answer>Write back from here</button>
       <button type="button" data-theirs data-reread>Read it again</button>
       <button type="button" data-theirs data-thousand>Throw 1,000 more</button>
@@ -120,6 +122,7 @@
   </div>
 
   <div class="sea__panel sea__panel--paper" role="group" aria-label="The message" data-panel="letter" hidden>
+    <p class="sea__notice">Written by whoever made this link, not by this site. The name may not be who it says.</p>
     <p class="sea__message" data-message></p>
     <p class="sea__signed" data-signed></p>
     <p class="sea__small" data-origin></p>
@@ -128,8 +131,8 @@
       <button type="button" data-journey>See its journey</button>
       <button type="button" data-tune>Play its tune</button>
       <button type="button" data-fresh>Start a new one</button>
+      <button type="button" data-erase>Erase this letter</button>
     </div>
-    <p class="sea__small">Written by whoever made this link, not by this site.</p>
   </div>
 
   <div class="sea__panel" role="group" aria-label="A rubber duck" data-panel="ducks" hidden>
@@ -210,6 +213,16 @@
   .sea__title p + p,
   .sea__arrival p + p {
     margin-top: var(--space-3);
+  }
+
+  .sea__title [data-gone],
+  .sea__title [data-broken],
+  .sea__arrival [data-sealed] {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+    border-radius: var(--radius-md);
+    background-color: color-mix(in srgb, var(--color-bg) 90%, transparent);
   }
 
   .sea__title .sea__main,
@@ -527,6 +540,14 @@
     font-weight: 800;
   }
 
+  .sea__notice {
+    padding: var(--space-2) var(--space-3);
+    font-weight: 700;
+    line-height: var(--leading-snug);
+    border-left: 4px solid var(--hero-3);
+    background-color: color-mix(in srgb, var(--hero-3) 16%, var(--color-bg));
+  }
+
   .sea__message {
     font-size: var(--text-lg);
     line-height: var(--leading-snug);
@@ -586,8 +607,10 @@
       padding: var(--space-4);
     }
 
+    /* below the sound button */
     .sea__panel--paper {
-      bottom: 50%;
+      max-height: calc(100% - 4.5rem);
+      transform: translateX(-50%);
     }
 
     .sea__panel--low {
