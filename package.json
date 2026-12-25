@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "add-photo": "node scripts/add-photo.mjs"
+    "add-photo": "node scripts/add-photo.mjs",
+    "copy-works": "node scripts/copy-works.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",

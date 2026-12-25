@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>うつしの海</title>
+<style>:root{color-scheme:light;--page:#eef2f6;--card:#fff;--ink:#0f2a4c;--mute:#4a627f;--rule:#c3d0de;--blue:#13427a;--deep:#0b2c57;--food:#c98500;--fear:#c93a22;--info:#1477b8;--habit:#a1468f;
+--sans:"BIZ UDPGothic","Yu Gothic UI","Hiragino Sans",Meiryo,IPAPGothic,sans-serif;--min:"Yu Mincho","YuMincho","BIZ UDPMincho","Hiragino Mincho ProN",serif}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;background:var(--page);color:var(--ink)}
+body{font:15px/1.7 var(--sans);--pad:clamp(12px,1.6vw,28px);padding:0 var(--pad) 48px}
+h1{margin:0;width:226px;height:60px;color:transparent;font:500 28px/60px var(--min);letter-spacing:.14em;white-space:nowrap;overflow:hidden}
+h2{font-size:15px;font-weight:700;margin:0}h3{font-size:15px;font-weight:700;margin:0 0 8px}p{margin:0 0 10px}small,.mute{color:var(--mute);font-size:13px}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{background:var(--card);border:1px solid #9fb3c8;border-radius:3px;padding:4px 12px;font-size:14px;cursor:pointer;min-height:34px}
+button:hover,select:hover{border-color:var(--blue);background:#e3ecf5}button:active{transform:translateY(1px)}button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+header{position:relative;display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;margin:0 calc(var(--pad)*-1) 12px;padding:4px var(--pad);min-height:68px;background:var(--blue);color:#fff}
+#band{position:absolute;inset:0;width:100%;height:100%}header>*:not(canvas){position:relative}#stat{flex:1 1 300px;font-size:13px;color:#dbe8f5;font-variant-numeric:tabular-nums}.grp{display:flex;gap:5px;flex-wrap:wrap}
+header button,header select{background:rgba(11,44,87,.82);border-color:rgba(219,232,245,.55);color:#fff}header button:hover,header select:hover{background:#0b2c57;border-color:#fff}header button[aria-pressed=true]{background:#fff;color:var(--deep);border-color:#fff}header option{background:#fff;color:var(--ink)}
+#seas{display:grid;grid-template-columns:1fr 1fr;gap:16px}#seas section{display:grid;grid-template-rows:26px auto auto;align-content:start}#seas h2{white-space:nowrap}
+#seas canvas{width:100%;display:block;cursor:crosshair;touch-action:manipulation}#real{background:#0b0c20;border-radius:2px}#belief{background:#dfe9f2}
+.key{display:flex;gap:2px 14px;flex-wrap:wrap;color:var(--mute);font-size:13px;margin-top:6px}.key i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+.k-food{background:#ffc440;border-radius:50%!important;box-shadow:0 0 0 1px #9a6a00}.k-shade{background:#14060c;box-shadow:inset 0 0 0 2px #e8483a}.k-cave{background:#1b1839;box-shadow:inset 0 0 0 2px #8f8bd0}.k-paper{background:#fff;box-shadow:inset 0 0 0 1px #9fb3c8}.k-blue{background:var(--blue)}.k-fear{background:#f0523e;box-shadow:0 0 0 1px #7e1c10}.k-wrong{background:var(--blue);outline:1.5px dashed #fff;outline-offset:-3px}
+#tip{position:fixed;pointer-events:none;background:var(--deep);color:#fff;border-radius:3px;padding:7px 11px;font-size:13px;line-height:1.55;max-width:280px;z-index:9;display:none}
+nav{display:flex;gap:2px;margin:14px 0 16px;border-bottom:2px solid var(--blue);overflow-x:auto}nav button{flex:none;border:0;background:none;border-radius:3px 3px 0 0;padding:6px 16px;white-space:nowrap;color:var(--mute)}nav button:hover{background:#dde7f1;color:var(--ink)}nav button[aria-selected=true]{background:var(--blue);color:#fff}nav button:focus-visible{outline-offset:-3px}
+[role=tabpanel][hidden]{display:none!important}
+#one{display:grid;grid-template-columns:minmax(300px,1.1fr) minmax(0,2fr) minmax(260px,1.1fr);gap:18px 32px}
+#face{width:100%;height:230px;display:block;border-radius:2px;margin-bottom:10px}#name{font:600 21px/1.4 var(--min);letter-spacing:.04em}#mood{margin:6px 0 10px;padding-left:12px;border-left:3px solid var(--blue);min-height:77px}
+.tr{display:grid;grid-template-columns:7.4em 1fr 2.8em;gap:8px;align-items:center;font-size:13px;height:23px}.tr canvas{width:100%;height:18px}.tr b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums}
+#say{font-size:19px;line-height:1.75;min-height:100px;margin:0 0 8px}#say .food{background:#ffe3a0}#say .info{background:#c9e4f6}#say .fear{background:#ffd2ca}#say .habit{background:#f1d5ec}#say .wrong{color:#a82a14;border-bottom:2px dashed #d9573f}#say span{padding:1px 0}
+.why{display:grid;grid-template-columns:8.6em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:13px;height:26px;font-variant-numeric:tabular-nums}.why.on{font-weight:700}.why span:last-child{text-align:right}
+.bar{position:relative;height:14px}.bar::before{content:"";position:absolute;left:38%;top:-6px;bottom:-6px;width:1px;background:#6d86a2}.bar u{position:absolute;top:0;height:14px;border:1px solid var(--page)}#tkey{margin-top:8px}
+.chips{display:flex;gap:6px 20px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:8px 0 4px}.chips b{color:var(--ink)}
+.gap canvas{width:100%;height:70px;display:block}.gap{margin-bottom:12px}.gap div{font-size:14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.gap div>small{white-space:nowrap}
+#evo canvas{width:100%;display:block}#strips{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:16px}
+#env{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 36px}.sl button{white-space:nowrap;padding:4px 8px}.sl{display:grid;grid-template-columns:9.6em 1fr 3.6em;gap:10px;align-items:center;font-size:14px;min-height:34px}.sl output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range],input[type=checkbox]{accent-color:var(--blue)}input[type=range]{width:100%}input[type=number],input[type=text],textarea{background:var(--card);border:1px solid #9fb3c8;border-radius:3px;padding:5px 8px;width:100%}textarea{height:74px;font-size:12px;word-break:break-all;resize:vertical}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.scene{display:block;width:100%;text-align:left;margin-bottom:6px;padding:7px 12px}.scene small{display:block;line-height:1.5}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:26px}#cards>h2{font:600 20px/1.4 var(--min);border-bottom:1px solid var(--rule);padding-bottom:4px}.card>canvas{width:100%;height:150px;border-radius:2px;display:block}.card h3{margin:10px 0 2px;font:600 18px/1.4 var(--min)}.card p{font-size:13px;line-height:1.6;margin:0 0 6px}.card .tr{height:20px}.card button{font-size:13px;min-height:30px;padding:2px 10px}
+#res{max-width:1180px}#res section{margin-bottom:48px}#res h2{font:600 22px/1.5 var(--min);margin-bottom:8px}#res section>p{max-width:46em}#res svg{display:block;width:100%;height:auto;overflow:visible}#res svg text{fill:var(--mute);font-size:12.5px}#res svg .v{fill:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px 44px;margin-top:18px}#res figure{margin:0}#res figcaption{font-size:14px;font-weight:700;margin-bottom:8px}#res details{margin-top:12px;font-size:13px}summary{cursor:pointer}table{border-collapse:collapse;font-size:13px;width:100%}td,th{border-bottom:1px solid var(--rule);padding:4px 10px 4px 0;text-align:left;font-variant-numeric:tabular-nums;font-weight:400}th{color:var(--mute)}.tbl{overflow-x:auto}
+#how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 36px}#msg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:9px 20px;border-radius:3px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;z-index:9}#msg.on{opacity:1}
+@media(max-width:1180px){#one{grid-template-columns:1fr 1.5fr}#one>div:last-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:20px}#env,#how{grid-template-columns:1fr 1fr}#strips{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){#seas,#one,#one>div:last-child,#env,#how,.two{grid-template-columns:minmax(0,1fr)}#say{font-size:17px}input,select,textarea{font-size:16px}}
+@media(prefers-reduced-motion:reduce){#msg{transition:none}}
+</style></head><body>
+<header><canvas id="band" aria-hidden="true"></canvas><h1>うつしの海</h1><div id="stat">海を用意しています…</div>
+<div class="grp" role="group" aria-label="時間"><button id="play" title="スペースキー">止める</button><button id="step" title="→キー">1刻</button><button data-v="4">×1</button><button data-v="32">×8</button><button data-v="256">×64</button><button data-v="0">最速</button></div>
+<div class="grp"><button id="near" title="Zキー" aria-pressed="false">寄って追う</button><select id="find" aria-label="個体を探す"><option value="">個体を探す…</option><option value="wrong">思い違いの大きい個体</option><option value="cave">洞にこもる個体</option><option value="habit">習慣の強い個体</option><option value="curious">好奇心の強い個体</option><option value="old">いちばん長生きの個体</option><option value="kodama">こだま</option></select></div></header>
+<main id="seas">
+<section><h2>ほんとうの海</h2><canvas id="real" role="img" aria-label="実際の海"></canvas><div class="key"><span><i class="k-food"></i>光藻</span><span><i class="k-shade"></i>影</span><span><i class="k-cave"></i>洞</span><span>生き物はクリックで選べる</span></div></section>
+<section><h2 id="btitle">この個体が信じている海</h2><canvas id="belief" role="img" aria-label="選んだ個体が信じている海"></canvas><div class="key"><span><i class="k-paper"></i>白い紙＝知らない</span><span><i class="k-blue"></i>青＝知っている</span><span><i class="k-food"></i>藻があると思う</span><span><i class="k-fear"></i>危ないと思う</span><span><i class="k-wrong"></i>点線＝思い違い</span></div></section>
+</main>
+<nav role="tablist"><button role="tab" data-t="one">この個体</button><button role="tab" data-t="evo">進化のながれ</button><button role="tab" data-t="env">環境と実験の場面</button><button role="tab" data-t="book">図鑑</button><button role="tab" data-t="how">読み方</button></nav>
+<div role="tabpanel" id="one">
+<div><canvas id="face" role="img" aria-label="選んだ個体の姿"></canvas><h2 id="name">—</h2><div id="bio" class="mute"></div><p id="mood"></p><div id="traits"></div><small>点は海にいる全個体、縦線はこの個体。</small></div>
+<div><h3>なぜ、いまこう動いたか</h3><p id="say" aria-live="off"></p><div id="rows"></div><div class="key" id="tkey"></div><div class="chips" id="chips"></div></div>
+<div><div class="gap"><div><span>驚き　<small>本人が感じるずれ</small></span><small id="v1"></small></div><canvas id="g1"></canvas></div><div class="gap"><div><span>思い違い　<small>真実とのずれ</small></span><small id="v2"></small></div><canvas id="g2"></canvas><small>思い違いは、本人にはわからない。点線は「何も知らない場合」。色の帯は洞の中にいた時間。</small></div></div></div>
+<div role="tabpanel" id="evo" hidden><h3>種のながれ　<small>帯の幅が個体数。縦線は環境の急変</small></h3><canvas id="stream" style="height:190px"></canvas><div id="strips"></div><p class="mute" style="margin-top:12px">青が濃い場所ほど、その形質の個体が多い。実線は中央値、点線は行動に影響しない「沈黙の遺伝子」の中央値。二つが離れていくなら、淘汰が働いている。</p></div>
+<div role="tabpanel" id="env" hidden>
+<div><h3>環境を変える　<small>すぐに効く</small></h3><div id="sliders"></div></div>
+<div><h3>急変を起こす</h3><div class="btns" id="events"></div><h3>場面を選んで始める</h3><div id="scenes"></div></div>
+<div><h3>新しい海</h3><div class="sl"><label for="seed">シード</label><input id="seed" type="number" min="0" max="2147483647"><button id="dice">振る</button></div><div class="sl"><label for="nu">うつしの数</label><input id="nu" type="range" min="0" max="150" value="80"><output></output></div><div class="sl"><label for="nk">こだまの数</label><input id="nk" type="range" min="0" max="150" value="0"><output></output></div><div class="sl"><label for="win">洞に窓をつける</label><input id="win" type="checkbox" style="width:20px;height:20px"><span></span></div><div class="btns" style="margin-top:8px"><button id="start">この設定で始める</button></div>
+<h3>再現票</h3><p class="mute">シード、設定、途中の操作をすべて含む。貼り付けて「再現」を押すと、同じ歴史をたどる。</p><textarea id="rec" aria-label="再現票" spellcheck="false"></textarea><div class="btns" style="margin-top:6px"><button id="mk">今の海を書き出す</button><button id="cp">コピー</button><button id="go">再現</button></div></div></div>
+<div role="tabpanel" id="book" hidden><p class="mute" id="bookhead"></p><div id="cards"></div></div>
+<div role="tabpanel" id="how" hidden>
+<div><h3>この海で起きていること</h3><p>「うつし」は、海の写しを心の中に持ち、写しに従って動く。見えるのは4マス先まで、しかも見まちがえる。見えない場所は、覚えていることと生まれつきの見込みで埋めている。</p><p>右の海は、その写しを<b>青写真</b>に見立てたもの。見た場所だけが青く焼き付き、忘れると白い紙に戻る。</p><p>左の海と右の海がずれた場所に、行動の理由がある。藻の消えた場所へ泳いでいくのは、右の海にまだ藻があるからだ。</p><p>「こだま」は、感じた合図に決まった反応を返すだけで、海を信じない。影を感じれば逃げ、食べられればとどまり、藻が見えれば向かい、何もなければさまよう。眼も核もない、クラゲのような姿をしている。</p></div>
+<div><h3>体の形が表すもの</h3><p><b>眼の大きさ</b>＝感覚の精度。見たものをどれだけ信用するか。<br><b>核を包む殻の厚さ</b>＝事前信念の精度。これまでの信念をどれだけ保つか。<br><b>体の細長さ</b>＝方策の精度。計画の良し悪しにどれだけ従うか。低いと習慣と偶然で動く。<br><b>腕の数と長さ</b>＝好奇心。「わかること」をどれだけ重んじるか。</p><p>値は log₂ の目盛りで、0が標準、+1で2倍、−1で半分。子は親の値を少しずれて受け継ぐ。</p><p>色・ひれ・尾・模様は血筋の目印で、行動には影響しない。肖像の<b>核の中に映る小さな海</b>は、その個体がまわり5マスについて信じていることを、そのまま描いたもの。</p></div>
+<div><h3>しぐさの読み方</h3><p>しぐさは、本人の体力・信念・行動の値だけから決まる。</p><p><b>腕を縮め、斑点が広がる</b>：すぐ近くに影がいると思っている。本当にいるとは限らない。<br><b>腕を内へ巻き、金の粒が通る</b>：藻を食べている。<br><b>白く光って、墨を吐く</b>：影にかじられた。<br><b>丸くなって眼を細める</b>：洞の中でじっとしている。<br><b>やせて透ける</b>：体力がない。<br><b>くびれて核が二つになる</b>：まもなく分裂する。<br><b>視線</b>：何かあると最も強く信じている方を向く。</p></div>
+<div><h3>理由の棒</h3><p>候補の計画を12刻先まで見積もり、選ばれやすさを五つの理由に分けたもの。中央線は計画の平均で、右に伸びるほど選ぶ理由、左は選ばない理由になる。</p><h3>操作</h3><p>スペース：止める・進める　→：1刻　1〜4：速さ<br>Z：寄って追う・全景　N：次の個体</p><p class="mute">「不安」「妄想」などの言葉は行動の比喩で、人の症状について何かを示すものではない。</p></div></div>
+<div id="tip"></div><div id="msg" role="status"></div>
+<script>// 四則演算だけで作った exp / log と乱数。どのブラウザでも最後の桁まで同じ値になる。
+(function (U) {
+  'use strict';
+  const LN2 = 0.6931471805599453, LN2_HI = 6.93147180369123816490e-1, LN2_LO = 1.90821492927058770002e-10;
+  const POW2 = new Float64Array(2100); // 2^(i-1050)
+  { let v = 1; for (let i = 1050; i < 2100; i++) { POW2[i] = v; v *= 2; } v = 1; for (let i = 1050; i >= 0; i--) { POW2[i] = v; v *= 0.5; } }
+
+  function exp(x) {
+    if (x !== x) return x;
+    if (x > 709) return x === Infinity ? Infinity : exp(709);
+    if (x < -700) return 0;
+    const k = Math.floor(x / LN2 + 0.5), r = (x - k * LN2_HI) - k * LN2_LO;
+    // |r| <= 0.347。13次までのテイラー展開(打ち切り誤差 < 1e-17)
+    let s = 1 + r / 13; s = 1 + r / 12 * s; s = 1 + r / 11 * s; s = 1 + r / 10 * s; s = 1 + r / 9 * s; s = 1 + r / 8 * s;
+    s = 1 + r / 7 * s; s = 1 + r / 6 * s; s = 1 + r / 5 * s; s = 1 + r / 4 * s; s = 1 + r / 3 * s; s = 1 + r / 2 * s; s = 1 + r * s;
+    return s * POW2[k + 1050];
+  }
+  function log(x) {
+    if (!(x > 0)) return x === 0 ? -Infinity : NaN;
+    if (x === Infinity) return x;
+    let k = 0;
+    while (x >= 4294967296) { x *= 2.3283064365386963e-10; k += 32; }
+    while (x < 2.3283064365386963e-10) { x *= 4294967296; k -= 32; }
+    while (x >= 1.4142135623730951) { x *= 0.5; k++; }
+    while (x < 0.7071067811865476) { x *= 2; k--; }
+    const t = (x - 1) / (x + 1), u = t * t; // |t| <= 0.1716
+    let s = 1 / 23; for (let n = 21; n >= 1; n -= 2) s = 1 / n + u * s;
+    return k * LN2_HI + (2 * t * s + k * LN2_LO);
+  }
+  const logit = p => log(p / (1 - p)), sigmoid = x => (x >= 0 ? 1 / (1 + exp(-x)) : 1 - 1 / (1 + exp(x)));
+  /** 確率 p を「精度 w」で鋭くする: p^w / (p^w + (1-p)^w) */
+  const sharpen = (p, w) => (p <= 0 ? 0 : p >= 1 ? 1 : sigmoid(w * logit(p)));
+  /** 2値の確率のエントロピー(nat) */
+  const Hb = p => (p <= 0 || p >= 1 ? 0 : -p * log(p) - (1 - p) * log(1 - p));
+
+  // sfc32。種は splitmix 風に広げる
+  class Rng {
+    constructor(seed, stream) {
+      let h = (seed ^ Math.imul((stream | 0) + 1, 0x9E3779B9)) | 0;
+      const next = () => { h = (h + 0x9E3779B9) | 0; let t = h ^ (h >>> 16); t = Math.imul(t, 0x21F0AAAD); t ^= t >>> 15; t = Math.imul(t, 0x735A2D97); return (t ^ (t >>> 15)) | 0; };
+      this.a = next(); this.b = next(); this.c = next(); this.d = 1;
+      for (let i = 0; i < 12; i++) this.u32();
+    }
+    u32() {
+      const t = (((this.a + this.b) | 0) + this.d) | 0;
+      this.d = (this.d + 1) | 0; this.a = this.b ^ (this.b >>> 9);
+      this.b = (this.c + (this.c << 3)) | 0; this.c = (this.c << 21) | (this.c >>> 11); this.c = (this.c + t) | 0;
+      return t >>> 0;
+    }
+    f() { return this.u32() * 2.3283064365386963e-10; }
+    int(n) { return Math.floor(this.f() * n); }
+    normal() { // Marsaglia 極座標法(sqrt は IEEE で一意)
+      for (;;) { const x = 2 * this.f() - 1, y = 2 * this.f() - 1, s = x * x + y * y; if (s > 0 && s < 1) return x * Math.sqrt(-2 * log(s) / s); }
+    }
+  }
+  Object.assign(U, { exp, log, logit, sigmoid, sharpen, Hb, Rng });
+})(globalThis.Utsushi || (globalThis.Utsushi = {}));
+
+// 六角格子のトーラスと、37通りの計画(方策)の表。洞の位置が決まれば表も決まる。
+(function (U) {
+  'use strict';
+  // 方向 0:右 1:右上 2:左上 3:左 4:左下 5:右下 (奇数行を半マス右へずらす)
+  const D = [[[1, 0], [0, -1], [-1, -1], [-1, 0], [-1, 1], [0, 1]], [[1, 0], [1, -1], [0, -1], [-1, 0], [0, 1], [1, 1]]];
+  const T = 12; // 何刻先まで見込むか。歩き終えたら、その場にとどまる
+  const POLICIES = [{ steps: [], first: 6, len: 0 }];
+  for (let d = 0; d < 6; d++) {
+    for (const L of [1, 3, 6, 10]) POLICIES.push({ steps: Array(L).fill(d), first: d, len: L });
+    for (const t of [1, 5]) POLICIES.push({ steps: [d, d, d, d, (d + t) % 6, (d + t) % 6, (d + t) % 6, (d + t) % 6], first: d, len: 8, bend: t });
+  }
+  const NP = POLICIES.length, PER_FIRST = new Float64Array(7);
+  for (const p of POLICIES) PER_FIRST[p.first]++;
+
+  class Grid {
+    constructor(W, H, R, shelter, window) { // window: 洞の中からも外が見える(対照条件)
+      if (H & 1) throw new Error('行数は偶数にする');
+      const N = W * H; Object.assign(this, { W, H, R, N, window: !!window });
+      this.nb = new Int32Array(N * 6);
+      for (let c = 0; c < N; c++) for (let d = 0; d < 6; d++) {
+        const x = c % W, y = (c / W) | 0, q = D[y & 1][d];
+        this.nb[c * 6 + d] = ((y + q[1] + H) % H) * W + (x + q[0] + W) % W;
+      }
+      this.shelter = shelter ? Uint8Array.from(shelter) : new Uint8Array(N);
+      this.shelterCells = []; for (let c = 0; c < N; c++) if (this.shelter[c]) this.shelterCells.push(c);
+      this.#views(); this.#plans();
+    }
+    /** c から距離 r 以内のマスと距離 */
+    ball(c, r) {
+      const cells = [c], dist = [0], seen = new Set([c]);
+      for (let i = 0; i < cells.length; i++) if (dist[i] < r) for (let d = 0; d < 6; d++) { const y = this.nb[cells[i] * 6 + d]; if (!seen.has(y)) { seen.add(y); cells.push(y); dist.push(dist[i] + 1); } }
+      return { cells, dist };
+    }
+    // 視界。洞の中からは何も見えず、洞のマス自体は「既知」なので含めない
+    #views() {
+      const { N, R } = this, off = new Int32Array(N + 1), C = [], Di = [];
+      this.ballOff = new Int32Array(N + 1); const BC = [], BD = [];
+      for (let c = 0; c < N; c++) {
+        const b = this.ball(c, R);
+        for (let i = 0; i < b.cells.length; i++) { BC.push(b.cells[i]); BD.push(b.dist[i]); }
+        this.ballOff[c + 1] = BC.length;
+        if (!this.shelter[c] || this.window) for (let i = 0; i < b.cells.length; i++) if (!this.shelter[b.cells[i]]) { C.push(b.cells[i]); Di.push(b.dist[i]); }
+        off[c + 1] = C.length;
+      }
+      this.ballCell = Int32Array.from(BC); this.ballDist = Uint8Array.from(BD);
+      this.viewOff = off; this.viewCell = Int32Array.from(C); this.viewDist = Uint8Array.from(Di);
+    }
+    // 各マス×各計画について、通り道と「見えるマス・最もよく見える距離・その時刻」
+    #plans() {
+      const { N, nb, viewOff, viewCell, viewDist } = this;
+      this.path = new Int16Array(N * NP * T); this.infoOff = new Int32Array(N * NP + 1); this.cavePlan = new Uint8Array(N * NP); // 歩いて洞に入る計画か
+      const stamp = new Int32Array(N).fill(-1), slot = new Int32Array(N);
+      let cap = N * NP * 120, cell = new Int16Array(cap), dt = new Uint8Array(cap), n = 0, id = 0;
+      for (let c = 0; c < N; c++) for (let p = 0; p < NP; p++, id++) {
+        const st = POLICIES[p].steps; let x = c, prev = -1;
+        for (let t = 0; t < T; t++) {
+          if (t < st.length) x = nb[x * 6 + st[t]];
+          this.path[id * T + t] = x; if (t < st.length && this.shelter[x]) this.cavePlan[id] = 1;
+          if (x === prev) continue; prev = x;
+          for (let j = viewOff[x]; j < viewOff[x + 1]; j++) {
+            const y = viewCell[j], d = viewDist[j];
+            if (stamp[y] !== id) {
+              if (n === cap) { cap = Math.ceil(cap * 1.3); const a = new Int16Array(cap), b = new Uint8Array(cap); a.set(cell); b.set(dt); cell = a; dt = b; }
+              stamp[y] = id; slot[y] = n; cell[n] = y; dt[n++] = d * 16 + t;
+            } else if ((dt[slot[y]] >> 4) > d) dt[slot[y]] = d * 16 + t;
+          }
+        }
+        this.infoOff[id + 1] = n;
+      }
+      // 37通りの計画は同じ(マス・距離・時刻)を何度も使う。重複を除いた表を作り、計画側は番号だけを持つ
+      const uOff = new Int32Array(N + 1), uCell = [], uDT = [], idx = new Uint16Array(n), key = new Int32Array(N * 128).fill(-1);
+      for (let c = 0; c < N; c++) {
+        const b0 = uCell.length;
+        for (let j = this.infoOff[c * NP]; j < this.infoOff[(c + 1) * NP]; j++) { const k = cell[j] * 128 + dt[j]; let v = key[k]; if (v < b0) { v = key[k] = uCell.length; uCell.push(cell[j]); uDT.push(dt[j]); } idx[j] = v - b0; }
+        uOff[c + 1] = uCell.length;
+      }
+      this.infoIdx = idx; this.uOff = uOff; this.uCell = Int16Array.from(uCell); this.uDT = Uint8Array.from(uDT);
+      this.uMax = 0; for (let c = 0; c < N; c++) this.uMax = Math.max(this.uMax, uOff[c + 1] - uOff[c]);
+    }
+    dist(a, b) { // トーラス上の六角距離
+      const { W, H } = this, ax = c => { const y = (c / W) | 0; return [(c % W) - ((y - (y & 1)) >> 1), y]; };
+      const [q1, r1] = ax(a), [q2, r2] = ax(b); let m = 1e9;
+      for (const dy of [-H, 0, H]) for (const dx of [-W, 0, W]) { const q = q2 + dx - dy / 2 - q1, r = r2 + dy - r1; m = Math.min(m, (Math.abs(q) + Math.abs(r) + Math.abs(q + r)) / 2); }
+      return m;
+    }
+  }
+  Object.assign(U, { Grid, POLICIES, NP, PER_FIRST, HORIZON: T });
+})(globalThis.Utsushi || (globalThis.Utsushi = {}));
+
+// うつしの心: 生成モデル、信念の更新(知覚)、期待自由エネルギー(行動)
+(function (U) {
+  'use strict';
+  const { sharpen, Hb, exp, log, NP, PER_FIRST, POLICIES, HORIZON: T } = U;
+  const EPS = 1e-12, clamp = p => (p < EPS ? EPS : p > 1 - EPS ? 1 - EPS : p);
+  const HN = 4096, HT = new Float64Array(HN + 2);
+  for (let i = 0; i <= HN; i++) HT[i] = Hb(i / HN);
+  const hb = p => { const x = p * HN, i = x | 0; return HT[i] + (x - i) * (HT[i + 1] - HT[i]); }; // 線形補間
+
+  let scratch = new Float64Array(0);
+  // 先読みが短い型のための補正。12刻のときは何も変えない
+  // per: 使える計画の数(最初の一歩ごと)。習慣の重みを、使える計画だけで分け合う
+  // gain: 体力の項の倍率。毎刻同じだけ食べ続けたときの合計(刻数の三角数)が12刻の場合とそろうようにする
+  const HOR = new Map(), horizon = (H, raw) => { const k = raw ? -H : H; if (!HOR.has(k)) { const per = new Float64Array(7); for (const p of POLICIES) if (raw || p.len <= H) per[p.first]++; HOR.set(k, { per, gain: raw ? 1 : (T * (T + 1)) / (H * (H + 1)) }); } return HOR.get(k); };
+
+  /** 生まれつきの世界観(全個体で共通)。model は params.js の MODEL */
+  class Mind {
+    constructor(N) {
+      this.f = new Float64Array(N); this.h0 = new Float64Array(N); this.h1 = new Float64Array(N); this.habit = new Float32Array(N * 7);
+      this.lf = new Float64Array(T + 1); this.lh = new Float64Array(T + 1); this.r = new Float64Array(8); this.Hr = new Float64Array(8);
+    }
+    /** genes = {zeta, omega, gamma, kappa} */
+    init(model, genes, grid) {
+      this.m = model; this.g = genes; this.qz = model.piz; this.F = 0;
+      this.kf = sharpen(model.kf, genes.omega); this.kh = sharpen(model.kh, genes.omega); this.kz = sharpen(model.kz, genes.omega);
+      for (let d = 0; d < model.r.length; d++) { this.r[d] = sharpen(model.r[d], genes.zeta); this.Hr[d] = Hb(this.r[d]); }
+      this.lf[0] = this.lh[0] = 1; for (let t = 1; t <= T; t++) { this.lf[t] = this.lf[t - 1] * (1 - this.kf); this.lh[t] = this.lh[t - 1] * (1 - this.kh); }
+      this.blank(grid); this.habit.fill(0);
+      return this;
+    }
+    blank(grid) {
+      const m = this.m; this.qz = m.piz; this.f.fill(m.pif); this.h0.fill(m.pih[0]); this.h1.fill(m.pih[1]);
+      for (const c of grid.shelterCells) this.f[c] = this.h0[c] = this.h1[c] = 0;
+    }
+    /** 1刻ぶんの予測。海況の混ざり合いまで含めて閉じた形で計算する */
+    predict(grid) {
+      const { m, kf, kh, kz, f, h0, h1 } = this, q1 = this.qz, q0 = 1 - q1;
+      const p1 = (1 - kz) * q1 + kz * m.piz, p0 = 1 - p1, s = 1 - kh;
+      const a00 = s * q0 * (1 - kz * m.piz) / p0, a10 = s * q1 * kz * (1 - m.piz) / p0, c0 = kh * m.pih[0];
+      const a01 = s * q0 * kz * m.piz / p1, a11 = s * q1 * (1 - kz * (1 - m.piz)) / p1, c1 = kh * m.pih[1];
+      const lf = 1 - kf, cf = kf * m.pif;
+      for (let i = 0; i < f.length; i++) { const x = h0[i], y = h1[i]; f[i] = f[i] * lf + cf; h0[i] = a00 * x + a10 * y + c0; h1[i] = a01 * x + a11 * y + c1; }
+      for (const c of grid.shelterCells) f[c] = h0[c] = h1[c] = 0;
+      this.qz = p1;
+    }
+    /**
+     * 観測で信念を直す。of/oh は視界リストと同じ順の 0/1。pain は直前にかじられたか(洞の外でだけ意味がある)。
+     * F は -ln P(観測 | これまでの観測)。wantF のときだけ計算する。
+     */
+    update(grid, pos, of, oh, pain, wantF) {
+      const { f, h0, h1, r, m } = this, b = grid.viewOff[pos], e = grid.viewOff[pos + 1], C = grid.viewCell, Di = grid.viewDist;
+      let ratio = 1, F = 0, L0 = 1;
+      for (let j = b, i = 0; j < e; j++, i++) {
+        const c = C[j], a = r[Di[j]], na = 1 - a;
+        { const l1 = of[i] ? a : na, l0 = of[i] ? na : a, p = f[c], s = p * l1 + (1 - p) * l0; f[c] = clamp(p * l1 / s); if (wantF) F -= log(s); }
+        const l1 = oh[i] ? a : na, l0 = oh[i] ? na : a, x = h0[c], y = h1[c], s0 = x * l1 + (1 - x) * l0, s1 = y * l1 + (1 - y) * l0;
+        h0[c] = clamp(x * l1 / s0); h1[c] = clamp(y * l1 / s1); ratio *= s1 / s0; if (wantF) { F -= log(s0); }
+      }
+      if (!grid.shelter[pos]) { // 痛み(視覚ではないので感覚の精度は掛けない)
+        const l1 = pain ? m.beta : 1 - m.beta, l0 = pain ? m.painFalse : 1 - m.painFalse, x = h0[pos], y = h1[pos], s0 = x * l1 + (1 - x) * l0, s1 = y * l1 + (1 - y) * l0;
+        h0[pos] = clamp(x * l1 / s0); h1[pos] = clamp(y * l1 / s1); ratio *= s1 / s0; if (wantF) F -= log(s0);
+      }
+      const q = this.qz, S = (1 - q) + q * ratio; if (wantF) F -= log(S);
+      this.qz = clamp(q * ratio / S); this.F = wantF ? F : 0;
+    }
+    /**
+     * 37通りの計画の期待自由エネルギー。結果は out の配列に入る。
+     * opt.H: 先読みの長さ(標準12)。opt.sup: 好みを持たず、予想される観測の不確かさだけを避ける(驚き最小化のみ)。opt.noCave: 洞を通る計画を立てない
+     */
+    evaluate(grid, pos, energy, opt, out) {
+      const { f, h0, h1, m, kf, kh, kz, lf, lh, r, Hr } = this, kap = this.g.kappa, q0 = this.qz, { H, sup, noCave } = opt, hor = horizon(H, opt.raw);
+      const cf = out.cf, ch = out.ch; // 先々の「基準へ戻る分」。P_t = l^t P_0 + c_t (厳密)
+      { let q = q0; cf[0] = ch[0] = 0; for (let t = 1; t <= T; t++) { q = (1 - kz) * q + kz * m.piz; cf[t] = m.pif * (1 - lf[t]); ch[t] = (1 - kh) * ch[t - 1] + kh * ((1 - q) * m.pih[0] + q * m.pih[1]); } }
+      const { infoOff, infoIdx, uOff, uCell, uDT, path, shelter } = grid, base = pos * NP, inv = hor.gain / (2 * m.sigE * m.sigE), nq = 1 - q0; out.per = hor.per;
+      const useInfo = kap > 0 || sup, val = scratch.length >= grid.uMax ? scratch : (scratch = new Float64Array(grid.uMax));
+      if (useInfo) for (let j = uOff[pos], e = uOff[pos + 1], i = 0; j < e; j++, i++) { // マス1つを1回見ることの情報利得(sup では観測の不確かさ)
+        const c = uCell[j], x = uDT[j], d = x >> 4, t = (x & 15) + 1, na = 1 - r[d], w = 1 - 2 * na, pf = f[c] * lf[t] + cf[t], ph = (nq * h0[c] + q0 * h1[c]) * lh[t] + ch[t];
+        val[i] = hb(pf * w + na) + hb(ph * w + na) - (sup ? 0 : 2 * Hr[d]);
+      }
+      for (let p = 0; p < NP; p++) {
+        if (POLICIES[p].len > H || (noCave && grid.cavePlan[base + p])) { out.g[p] = Infinity; out.ge[p] = out.gh[p] = out.ig[p] = 0; continue; }
+        let info = 0;
+        if (useInfo) for (let j = infoOff[base + p], e = infoOff[base + p + 1]; j < e; j++) info += val[infoIdx[j]];
+        // 体力の見込み。n=食べた回数, k=かじられた回数の1次・2次モーメントを漸化式で厳密に追う
+        // (同じマスにとどまると、藻も影も前の刻と相関するので、平均だけでは足りない)
+        let ge = 0, gh = 0, E = energy, n1 = 0, n2 = 0, fu = 0, fv = 0, k1 = 0, k2 = 0, hu = 0, hv = 0, prev = -1; const len = POLICIES[p].len, at = (base + p) * T;
+        if (!sup) for (let t = 1; t <= H; t++) {
+          const c = path[at + t - 1], sh = shelter[c]; E -= m.metab * (sh ? m.shelterMetab : 1) + (t <= len ? m.move : 0);
+          if (sh) { fu = fv = hu = hv = 0; } else {
+            const same = c === prev, bf = kf * m.pif, bh = ch[t] - (1 - kh) * ch[t - 1];
+            const P = same ? (1 - kf) * fu + bf : f[c] * lf[t] + cf[t], nf = same ? (1 - kf) * fv + bf * n1 : n1 * P;
+            n2 += 2 * nf + P; n1 += P; fu = (1 - m.deplete) * P; fv = (1 - m.deplete) * (nf + P);
+            const Q = same ? (1 - kh) * hu + bh : (nq * h0[c] + q0 * h1[c]) * lh[t] + ch[t], kh_ = same ? (1 - kh) * hv + bh * k1 : k1 * Q;
+            k2 += m.beta * (2 * kh_ + Q); k1 += m.beta * Q; hu = Q; hv = kh_ + m.beta * Q;
+          }
+          prev = c;
+          const x = m.Estar - E, F = m.food, B = m.bite;
+          ge += (x * x - 2 * x * F * n1 + F * F * n2) * inv; gh += (B * B * k2 + 2 * x * B * k1 - 2 * F * B * n1 * k1) * inv;
+        }
+        out.ge[p] = ge; out.gh[p] = gh; out.ig[p] = info; out.g[p] = sup ? info : ge + gh - kap * info;
+      }
+    }
+    /** q(π) ∝ 習慣 × exp(-γG)。u は 0〜1 の乱数 */
+    choose(pos, u, out) {
+      const { g, q, hab } = out, gam = this.g.gamma, e0 = this.m.habit0; let mn = Infinity, S = 0;
+      for (let p = 0; p < NP; p++) if (g[p] < mn) mn = g[p];
+      for (let p = 0; p < NP; p++) { const a = POLICIES[p].first, h = e0 + this.habit[pos * 7 + a] / out.per[a]; hab[p] = h; S += q[p] = g[p] === Infinity ? 0 : h * exp(-gam * (g[p] - mn)); }
+      let x = u * S, k = 0; for (; k < NP - 1; k++) { x -= q[k]; if (x < 0) break; }
+      while (q[k] === 0 && k > 0) k--;
+      for (let p = 0; p < NP; p++) q[p] /= S;
+      return out.choice = k;
+    }
+    danger(c) { return (1 - this.qz) * this.h0[c] + this.qz * this.h1[c]; }
+  }
+  const makeOut = () => ({ g: new Float64Array(NP), ge: new Float64Array(NP), gh: new Float64Array(NP), ig: new Float64Array(NP), q: new Float64Array(NP), hab: new Float64Array(NP), cf: new Float64Array(T + 1), ch: new Float64Array(T + 1), per: PER_FIRST, choice: 0 });
+  Object.assign(U, { Mind, makeOut });
+})(globalThis.Utsushi || (globalThis.Utsushi = {}));
+
+// 世界の設定と、うつしの生まれつきの世界観(生成モデル)
+(function (U) {
+  'use strict';
+  const WORLD = {
+    W: 40, H: 24, R: 4,
+    shelters: 8,            // 洞の数(1つ7マス)
+    shelterSafe: true,      // false: 影が洞にも入る(対照条件)
+    shelterMetab: 0.7,      // 洞での代謝の倍率
+    caveWindow: false,      // true: 洞の中からも外が見える(対照条件)
+    influx: 0.9,            // 新しい藻床(個/刻)
+    foodMax: 250,           // 藻床の上限
+    patches: 6, patchSd: 2.2, patchShare: 0.85, // 群れの数、広がり、群れに生える割合
+    foodMove: 0.003, patchMove: 1 / 1500,        // 光藻1つ/群れ1つが移る確率(×V)
+    season: 0, seasonLen: 600,                  // 季節の強さ(0〜1)と1周期の長さ。新しく生える量の平均は同じだが、乏しい時期には藻も枯れる
+    V: 1,                   // 環境の変わりやすさ
+    calm: 6, peril: 24,     // 影の数(凪/荒れ)
+    regime: 1 / 600, pPeril: 0.25,              // 海況が選び直される確率(×V)、荒れの割合
+    shadowMove: 1 / 6,      // 影が1マス動く確率(×V)
+    clarity: 1,             // 見え方。真の正答率 = sharpen(r, clarity)。最適な ζ はこの値に一致する
+    metab: 0.006, move: 0.002, food: 0.015, deplete: 0.02, bite: 0.25, beta: 0.3,
+    birthE: 0.9, maxAge: 1000, startE: 0.6,
+    mutSd: 0.15, cap: 400,
+  };
+  // うつしが生まれつき想定する世界。WORLD を変えてもこちらは変わらない
+  const MODEL = {
+    r: [0.95, 0.90, 0.82, 0.72, 0.62],
+    kf: 0.02, pif: 0.063, kh: 0.08, pih: [0.052, 0.137], kz: 1 / 600, piz: 0.25,
+    beta: 0.3, painFalse: 0.001,
+    metab: 0.006, move: 0.002, food: 0.015, deplete: 0.02, shelterMetab: 0.7,
+    bite: 0.25, Estar: 1, sigE: 0.25, habit0: 0.5,
+  };
+  // 遺伝形質。うつしは log2 の目盛り、こだまは 0〜1 に正規化した目盛り
+  const GENES = [
+    [{ key: 'zeta', name: '感覚の精度', lo: -3, hi: 3, init: 0 }, { key: 'omega', name: '事前信念の精度', lo: -3, hi: 3, init: 0 }, { key: 'gamma', name: '方策の精度', lo: -2, hi: 6, init: 1 }, { key: 'kappa', name: '好奇心', lo: -6, hi: 3, init: 0 }],
+    [{ key: 'foodR', name: '藻に向かう距離', lo: 0, hi: 1, init: 0.5 }, { key: 'fearR', name: '影から逃げる距離', lo: 0, hi: 1, init: 0.5 }, { key: 'hide', name: '洞にとどまる', lo: 0, hi: 1, init: 0.5 }, { key: 'straight', name: '直進しやすさ', lo: 0, hi: 1, init: 0.5 }],
+  ];
+  Object.assign(U, { WORLD, MODEL, GENES });
+})(globalThis.Utsushi || (globalThis.Utsushi = {}));
+
+// うつしの海: 環境、個体の一生、進化。画面には依存しない
+(function (U) {
+  'use strict';
+  const { Rng, Grid, Mind, makeOut, sharpen, exp, log, WORLD, MODEL, GENES, POLICIES, NP } = U;
+  const LN2 = 0.6931471805599453;
+  const DEFAULT_MODE = { H: U.HORIZON, sup: false, noMemory: false, noCuriosity: false, noCave: false, graze: false };
+
+  class World {
+    /**
+     * opt: { seed, params, model, n, founders:[{kind, genes, sd, n, mode, tag, pool}], evolve, grids }
+     * founders の pool は進化済みの形質の一覧(そこから無作為に選ぶ)。grids は同じ地形の表を使い回すための Map
+     */
+    constructor(opt) {
+      const P = this.P = Object.assign({}, WORLD, opt.params); this.M = Object.assign({}, MODEL, { shelterMetab: P.shelterMetab, food: P.food, deplete: P.deplete, metab: P.metab, move: P.move, bite: P.bite }, opt.model);
+      this.opt = opt; this.seed = opt.seed; this.t = 0; this.nextId = 1;
+      this.rw = new Rng(opt.seed, 1); this.ra = new Rng(opt.seed, 2); this.rm = new Rng(opt.seed, 3); this.rs = new Rng(opt.seed, 4);
+      const N = P.W * P.H, sh = new Uint8Array(N);
+      this.shelterCenters = [];
+      { const g0 = new Grid(P.W, P.H, 1); // 洞は互いに離して置く
+        for (let i = 0, tries = 0; i < P.shelters && tries < 500; tries++) { const c = this.rw.int(N); if (this.shelterCenters.some(x => g0.dist(x, c) < 7)) continue; i++; this.shelterCenters.push(c); for (const y of g0.ball(c, 1).cells) sh[y] = 1; } }
+      const gk = opt.grids && [opt.seed, P.W, P.H, P.R, P.shelters, P.caveWindow].join(); // 同じシードなら地形は同じ
+      this.grid = (opt.grids && opt.grids.get(gk)) || new Grid(P.W, P.H, P.R, sh, P.caveWindow); if (opt.grids) opt.grids.set(gk, this.grid); this.N = N;
+      this.food = new Uint8Array(N); this.nFood = 0; this.dang = new Uint8Array(N); this.shadows = []; this.z = 0; this.spells = [];
+      this.patches = Array.from({ length: P.patches }, () => this.rw.int(N));
+      for (let i = 0; i < P.foodMax * 0.6; i++) this.sprout();
+      for (let i = 0; i < P.calm; i++) this.addShadow(); this.cover();
+      this.rTrue = new Uint32Array(8); this.setClarity(P.clarity);
+      this.out = makeOut(); this.of = new Uint8Array(64); this.oh = new Uint8Array(64); this.pool = [];
+      this.agents = []; this.deaths = { hunger: 0, bite: 0, age: 0 }; this.births = 0; this.eaten = 0; this.trackF = false; this.onDecide = null; this.onDeath = null;
+      for (const f of opt.founders || [{ kind: 0, n: opt.n || 80 }]) for (let i = 0; i < f.n; i++) {
+        const G = GENES[f.kind], sd = f.sd == null ? (f.kind ? 0.12 : 0.5) : f.sd, draw = () => G.map((g, k) => this.#fold((f.genes ? f.genes[k] : g.init) + sd * this.rm.normal(), g)), x = f.pool ? f.pool[this.rm.int(f.pool.length)].slice() : draw(), y = draw();
+        const a = this.addAgent({ kind: f.kind, x, y, hue: this.rm.f(), pat: this.rm.f(), pos: this.#openCell(this.rm), E: P.startE, mode: f.mode, tag: f.tag == null ? f.kind : f.tag });
+        a.age = this.rm.int(P.maxAge / 2 | 0);
+      }
+    }
+    setClarity(c) { this.P.clarity = c; for (let d = 0; d < this.M.r.length; d++) this.rTrue[d] = Math.floor(65536 * sharpen(this.M.r[d], c)); }
+    #fold(v, g) { for (let i = 0; i < 8 && (v < g.lo || v > g.hi); i++) v = v < g.lo ? 2 * g.lo - v : 2 * g.hi - v; return v; }
+    #openCell(r) { let c; do c = r.int(this.N); while (this.grid.shelter[c]); return c; }
+
+    addAgent({ kind, x, y, hue, pat, pos, E, parent, mode, tag }) {
+      const a = { id: this.nextId++, kind, x, y: y || x.slice(), hue, pat, pos, prev: pos, E, age: 0, born: this.t, parent: parent || 0, tag, mode: mode ? Object.assign({}, DEFAULT_MODE, mode) : DEFAULT_MODE, pain: 0, dir: this.ra.int(6), policy: 0, act: 6, ate: 0, bites: 0, hid: 0, kids: 0, mind: null };
+      if (kind === 0) {
+        const g = { zeta: exp(x[0] * LN2), omega: exp(x[1] * LN2), gamma: exp(x[2] * LN2), kappa: a.mode.noCuriosity ? 0 : exp(x[3] * LN2) };
+        a.mind = (this.pool.pop() || new Mind(this.N)).init(this.M, g, this.grid);
+      }
+      this.agents.push(a); return a;
+    }
+
+    // ---- 環境 ----
+    #patchCell() {
+      const { rw: r, P, grid } = this; if (r.f() > P.patchShare) return r.int(this.N);
+      let c = this.patches[r.int(this.patches.length)], x = c % P.W, y = (c / P.W) | 0;
+      x = Math.round(x + r.normal() * P.patchSd); y = Math.round(y + r.normal() * P.patchSd * 1.15);
+      return ((y % P.H) + P.H) % P.H * P.W + ((x % P.W) + P.W) % P.W;
+    }
+    sprout() { for (let i = 0; i < 6; i++) { const c = this.#patchCell(); if (!this.food[c] && !this.grid.shelter[c]) { this.food[c] = 1; this.nFood++; return true; } } return false; }
+    addShadow() { this.shadows.push({ c: this.#openCell(this.rw), d: this.rw.int(6), prev: 0, id: this.rw.int(1e6) }); const s = this.shadows[this.shadows.length - 1]; s.prev = s.c; }
+    cover() { const { dang, grid, shadows, P } = this; dang.fill(0); for (const s of shadows) { if (!P.shelterSafe || !grid.shelter[s.c]) dang[s.c] = 1; for (let d = 0; d < 6; d++) { const y = grid.nb[s.c * 6 + d]; if (!P.shelterSafe || !grid.shelter[y]) dang[y] = 1; } } }
+    #environment() {
+      const { P, rw: r, grid } = this;
+      for (let i = this.spells.length - 1; i >= 0; i--) if (this.t >= this.spells[i].until) { const s = this.spells[i]; this.spells.splice(i, 1); this.#spell(s, false); }
+      if (r.f() < P.regime * P.V) this.z = r.f() < P.pPeril ? 1 : 0;
+      const want = this.z ? P.peril : P.calm;
+      if (this.shadows.length !== want && r.f() < 0.05) { if (this.shadows.length < want) this.addShadow(); else this.shadows.splice(r.int(this.shadows.length), 1); }
+      for (const s of this.shadows) { s.prev = s.c; if (r.f() < P.shadowMove * P.V) { if (r.f() < 0.3) s.d = (s.d + (r.f() < 0.5 ? 1 : 5)) % 6; const y = grid.nb[s.c * 6 + s.d]; if (P.shelterSafe && grid.shelter[y]) s.d = r.int(6); else s.c = y; } }
+      this.cover();
+      for (let i = 0; i < this.patches.length; i++) if (r.f() < P.patchMove * P.V) this.patches[i] = r.int(this.N);
+      const km = P.foodMove * P.V; let moved = 0;
+      if (km > 0) for (let c = 0; c < this.N; c++) if (this.food[c] && r.f() < km) { this.food[c] = 0; this.nFood--; moved++; }
+      while (moved-- > 0) this.sprout();
+      const lean = P.season > 0 && this.t % P.seasonLen >= P.seasonLen / 2; this.lean = lean; // 前半は豊か、後半は乏しい
+      const inf = P.influx * (1 + (lean ? -P.season : P.season));
+      if (lean) for (let c = 0; c < this.N; c++) if (this.food[c] && r.f() < 0.02 * P.season) { this.food[c] = 0; this.nFood--; } // 乏しい季節には藻床も枯れる
+      let n = Math.floor(inf) + (r.f() < inf - Math.floor(inf) ? 1 : 0); while (n-- > 0 && this.nFood < P.foodMax) this.sprout();
+    }
+    /** 環境の急変 */
+    event(name) {
+      const r = this.rw;
+      if (name === 'peril') this.z = 1; else if (name === 'calm') this.z = 0;
+      else if (name === 'murk' || name === 'famine') { // しばらく続き、元に戻る
+        const len = name === 'murk' ? 1200 : 500, s = this.spells.find(x => x.name === name); if (s) s.until = this.t + len; else { const e = { name, until: this.t + len }; this.spells.push(e); this.#spell(e, true); }
+      }
+      else if (name === 'migrate') { this.patches = this.patches.map(() => r.int(this.N)); const n = this.nFood; this.food.fill(0); this.nFood = 0; for (let i = 0; i < n; i++) this.sprout(); }
+      else if (name === 'cull') { for (let i = this.agents.length - 1; i >= 0; i--) if (r.f() < 0.8) this.#remove(i, null); }
+    }
+
+#spell(s, on) { // 元の値を覚えておき、正確に戻す
+      if (s.name === 'murk') { if (on) { s.keep = this.P.clarity; this.setClarity(s.keep * 0.35); } else this.setClarity(s.keep); }
+      else if (on) { s.keep = this.P.influx; this.P.influx = s.keep * 0.35; } else this.P.influx = s.keep;
+    }
+
+    // ---- 感覚 ----
+    #sense(a) {
+      const { grid, food, dang, rTrue, of, oh, ra } = this, b = grid.viewOff[a.pos], e = grid.viewOff[a.pos + 1];
+      for (let j = b, i = 0; j < e; j++, i++) { const c = grid.viewCell[j], u = ra.u32(), k = rTrue[grid.viewDist[j]]; of[i] = food[c] ^ ((u & 65535) >= k ? 1 : 0); oh[i] = dang[c] ^ ((u >>> 16) >= k ? 1 : 0); }
+      return e - b;
+    }
+    #reflex(a, n) { // こだま: 記憶も予測もない
+      const { grid, of, oh, ra, dang } = this, { nb, shelter } = grid, x = a.x, b = grid.viewOff[a.pos];
+      if (shelter[a.pos]) { if (ra.f() < x[2]) return 6; }
+      const reach = v => { const w = v * 5, k = Math.floor(w); return k - 1 + (ra.f() < w - k ? 1 : 0); }; // -1:反応しない 〜 4
+      const fr = reach(x[1]); let seen = a.pain > 0;
+      if (fr >= 0) for (let i = 0; i < n; i++) if (oh[i] && grid.viewDist[b + i] <= fr) { seen = true; break; }
+      if (seen) { // 影の合図からいちばん遠ざかる向き。隣が洞なら入る
+        let best = 6, bs = -Infinity;
+        for (let d = 0; d < 6; d++) { const y = nb[a.pos * 6 + d]; let s = ra.f() * 0.01 + (shelter[y] ? 100 * x[2] : 0); for (let i = 0; i < n; i++) if (oh[i] && grid.viewDist[b + i] <= Math.max(fr, 1)) { const q = grid.dist(y, grid.viewCell[b + i]); s -= 1 / (1 + q * q); } if (s > bs) { bs = s; best = d; } }
+        a.dir = best; return best;
+      }
+      if (a.mode.graze && a.got) return 6; // とどまるこだま: 影を感じず、いま食べられたなら動かない
+      const ar = reach(x[0]); let target = -1, td = 9, cnt = 0;
+      if (ar >= 0) for (let i = 0; i < n; i++) { const q = grid.viewDist[b + i]; if (of[i] && q <= ar && q > 0) { if (q < td) { td = q; target = grid.viewCell[b + i]; cnt = 1; } else if (q === td && ra.f() * ++cnt < 1) target = grid.viewCell[b + i]; } }
+      if (target >= 0) { let best = 0, bd = 9, k = 0; for (let d = 0; d < 6; d++) { const q = grid.dist(nb[a.pos * 6 + d], target); if (q < bd) { bd = q; best = d; k = 1; } else if (q === bd && ra.f() * ++k < 1) best = d; } a.dir = best; return best; }
+      if (ra.f() > x[3]) a.dir = (a.dir + (ra.f() < 0.5 ? 1 : 5)) % 6;
+      return a.dir;
+    }
+    /** 1個体が感じて、信じて、選ぶ */
+    decide(a) {
+      const n = this.#sense(a);
+      if (a.kind === 1) return a.act = this.#reflex(a, n);
+      const { grid, out } = this, m = a.mind, M = a.mode;
+      if (M.noMemory) m.blank(grid); m.predict(grid); m.update(grid, a.pos, this.of, this.oh, a.pain, this.trackF || a.watch);
+      m.evaluate(grid, a.pos, a.E, M, out); a.policy = m.choose(a.pos, this.ra.f(), out);
+      if (this.onDecide) this.onDecide(a, out, n);
+      return a.act = POLICIES[a.policy].first;
+    }
+
+    // ---- 1刻 ----
+    step() {
+      const { P, grid, agents, ra } = this; this.t++;
+      this.#environment();
+      for (const a of agents) this.decide(a);
+      const n = agents.length, ord = this.ord && this.ord.length >= n ? this.ord : (this.ord = new Int32Array(n + 64)); // 動く順は毎刻くじ引き
+      for (let i = 0; i < n; i++) ord[i] = i; for (let i = n - 1; i > 0; i--) { const j = ra.int(i + 1), x = ord[i]; ord[i] = ord[j]; ord[j] = x; }
+      for (let k = 0; k < n; k++) {
+        const a = agents[ord[k]], sh0 = a.prev = a.pos; a.age++; a.pain = 0;
+        if (a.mind) a.mind.habit[a.pos * 7 + a.act]++;
+        if (a.act < 6) { a.pos = grid.nb[a.pos * 6 + a.act]; a.dir = a.act; a.E -= P.move; }
+        const c = a.pos, sh = grid.shelter[c]; a.E -= P.metab * (sh ? P.shelterMetab : 1); if (sh) a.hid++;
+        a.got = 0; if (this.food[c]) { if (ra.f() < P.deplete) { this.food[c] = 0; this.nFood--; } a.E = Math.min(1, a.E + P.food); a.ate++; a.got = 1; this.eaten++; }
+        if (a.mind) a.mind.f[c] = a.got ? 1 - P.deplete : 0; // 食べられたか否かは体でわかる。食べた藻床は確率 deplete で尽きる
+        if (this.dang[c] && ra.f() < P.beta) { a.E -= P.bite; a.pain = 1; a.bites++; }
+      }
+      for (let i = agents.length - 1; i >= 0; i--) { const a = agents[i]; if (a.E <= 0) this.#remove(i, a.pain ? 'bite' : 'hunger'); else if (a.age > P.maxAge) this.#remove(i, 'age'); }
+      if (this.opt.evolve !== false) for (let i = agents.length - 1; i >= 0; i--) if (agents[i].E >= P.birthE && agents.length < P.cap) this.#divide(agents[i]);
+    }
+    #remove(i, why) { const a = this.agents[i]; if (why) this.deaths[why]++; if (this.onDeath) this.onDeath(a, why); if (a.mind) this.pool.push(a.mind); this.agents[i] = this.agents[this.agents.length - 1]; this.agents.pop(); }
+    #divide(a) {
+      const { P, rm } = this;
+      const G = GENES[a.kind], sd = a.kind ? P.mutSd / 6 : P.mutSd, mut = z => z.map((v, k) => this.#fold(v + sd * rm.normal(), G[k])), x = mut(a.x);
+      const y = mut(a.y); // 沈黙の遺伝子: 同じ規則で受け継がれるが、行動には一切使わない(淘汰の対照)
+      const hue = a.hue + 0.02 * rm.normal(), pat = a.pat + 0.03 * rm.normal();
+      a.E /= 2; a.kids++; this.births++;
+      const b = this.addAgent({ kind: a.kind, x, y, hue: hue - Math.floor(hue), pat: pat - Math.floor(pat), pos: a.pos, E: a.E, parent: a.id, mode: a.mode, tag: a.tag });
+      if (this.onBirth) this.onBirth(b, a);
+    }
+
+    /** 状態の指紋。再現性の確認に使う */
+    hash() {
+      let h = 0x811C9DC5; const buf = new Float64Array(1), u = new Uint32Array(buf.buffer), mix = v => { buf[0] = v; h = Math.imul(h ^ u[0], 0x01000193); h = Math.imul(h ^ u[1], 0x01000193); };
+      mix(this.t); mix(this.nFood); mix(this.z); for (let c = 0; c < this.N; c++) if (this.food[c]) mix(c); for (const s of this.shadows) mix(s.c);
+      for (const a of this.agents) { mix(a.id); mix(a.pos); mix(a.E); for (const v of a.x) mix(v); for (const v of a.y) mix(v); if (a.mind) { mix(a.mind.qz); mix(a.mind.f[a.prev]); mix(a.mind.h1[a.pos]); } }
+      return (h >>> 0).toString(16).padStart(8, '0');
+    }
+  }
+  U.World = World;
+})(globalThis.Utsushi || (globalThis.Utsushi = {}));
+
+// 種の判定・命名・図鑑の記録。世界の進み方には影響しない(乱数も使わない)
+(function (U) {
+  'use strict';
+  const SPLIT = 1.5, RECOGNIZE = 6; // 元の種の型から log2 の目盛りで1.5離れたら別系統。同時に6個体に達したら種と認める
+  const COLORS = ['ワカバ', 'トクサ', 'アオタケ', 'アサギ', 'ミズ', 'ソラ', 'ハナダ', 'ルリ', 'アイ', 'キキョウ', 'フジ', 'スミレ', 'アヤメ', 'ボタン', 'ツツジ']; // 体の色(draw.js の hueOf)の順
+  const TRAIT = [[['ウスメ', 'メダマ'], ['ワスレ', 'カタクナ'], ['マヨイ', 'ヒトスジ'], ['コモリ', 'サグリ']], [['チカメ', 'トオメ'], ['ノンキ', 'オクビョウ'], ['デアルキ', 'コモリ'], ['クルリ', 'マッスグ']]];
+  const TAIL = [['ウツシ', 'ヒゲ', 'クラゲ', 'ビト', 'モ', 'ホタル'], ['コダマ', 'ハネ', 'ツブ']];
+  const dist = (k, a, b) => { let s = 0; for (let i = 0; i < 4; i++) { const d = (a[i] - b[i]) * (k ? 6 : 1); s += d * d; } return Math.sqrt(s); };
+
+  class Species {
+    constructor(world) {
+      this.w = world; this.list = []; this.names = new Set(); this.known = [];
+      world.onBirth = (b, a) => this.birth(b, a); world.onDeath = (a, why) => this.death(a, why);
+      for (const a of world.agents) { let s = null, bd = SPLIT; for (const q of this.list) if (q.kind === a.kind && q.tag === a.tag) { const d = dist(a.kind, a.x, q.type); if (d < bd) { bd = d; s = q; } } this.join(a, s || this.make(a, null)); }
+    }
+    make(a, parent) { const s = { id: this.list.length, kind: a.kind, tag: a.tag, type: a.x.slice(), hue: a.hue, pat: a.pat, parent: parent ? parent.id : -1, born: this.w.t, last: this.w.t, n: 0, total: 0, peak: 0, peakAt: 0, name: null, died: { hunger: 0, bite: 0, age: 0 }, life: 0, hid: 0, ate: 0, bites: 0, kids: 0, dead: 0 }; this.list.push(s); return s; }
+    join(a, s) { a.sp = s.id; s.n++; s.total++; if (s.n > s.peak) { s.peak = s.n; s.peakAt = this.w.t; } if (!s.name && s.n >= RECOGNIZE) this.christen(s); }
+    christen(s) {
+      const mean = [0, 0, 0, 0]; let c = 0; for (const a of this.w.agents) if (a.sp === s.id) { c++; for (let i = 0; i < 4; i++) mean[i] += a.x[i]; } if (c) s.type = mean.map(v => v / c);
+      const ref = s.kind ? [0.5, 0.5, 0.5, 0.5] : [0.3, 0.8, 1.5, -1]; let k = 0, m = -1; for (let i = 0; i < 4; i++) { const d = Math.abs(s.type[i] - ref[i]) * (s.kind ? 6 : 1); if (d > m) { m = d; k = i; } }
+      const base = COLORS[Math.min(COLORS.length - 1, Math.floor((1 - Math.abs(2 * s.hue - 1)) * COLORS.length))] + TRAIT[s.kind][k][s.type[k] > ref[k] ? 1 : 0]; let name = base;
+      for (let i = 0; this.names.has(name) && i < 40; i++) name = i < TAIL[s.kind].length ? base + TAIL[s.kind][(i + s.id) % TAIL[s.kind].length] : base + (i + 1);
+      this.names.add(name); s.name = name; s.recognized = this.w.t; this.known.push(s);
+    }
+    birth(b, a) { const p = this.list[a.sp]; this.join(b, dist(b.kind, b.x, p.type) > SPLIT ? this.sister(b, p) : p); }
+    // 同じ親種から分かれた、まだ小さい系統が近くにあれば合流させる
+    sister(b, p) { for (let i = this.list.length - 1; i >= 0 && this.w.t - this.list[i].born < 1500; i--) { const s = this.list[i]; if (s.parent === p.id && s.n > 0 && s.kind === b.kind && dist(b.kind, b.x, s.type) < SPLIT * 0.6) return s; } return this.make(b, p); }
+    death(a, why) { const s = this.list[a.sp]; if (!s) return; s.n--; s.last = this.w.t; s.dead++; if (why) s.died[why]++; s.life += a.age; s.hid += a.hid; s.ate += a.ate; s.bites += a.bites; s.kids += a.kids; }
+    /** 図鑑用の習性(死んだ個体と生きている個体を合わせて平均する) */
+    habits(s) { let L = s.life, h = s.hid, e = s.ate, b = s.bites, k = s.kids, n = s.dead; for (const a of this.w.agents) if (a.sp === s.id) { L += a.age; h += a.hid; e += a.ate; b += a.bites; k += a.kids; n++; } return { life: L / Math.max(1, n), hid: h / Math.max(1, L), eat: e / Math.max(1, L), bite: b / Math.max(1, L), kids: k / Math.max(1, n) }; }
+    alive() { return this.known.filter(s => s.n > 0).length; }
+  }
+  U.Species = Species; U.traitDist = dist;
+})(globalThis.Utsushi || (globalThis.Utsushi = {}));
+
+Utsushi.SPECIMENS=[{"name":"ルリコモリ","kind":0,"type":[0.879,1.563,2.787,-2.585],"hue":0.2394,"pat":0.461,"habits":{"life":329.926,"hid":0.298,"eat":0.449,"bite":0.002,"kids":1.038},"peak":129,"note":"標準の海で最後まで栄えた。最盛期129個体","sea":{"seed":1001,"params":{"V":1},"founders":[{"kind":0,"n":80,"genes":[1,1,3,0],"sd":0.4}]}},{"name":"ハナダヒトスジ","kind":0,"type":[0.195,0.248,3.86,-1.403],"hue":0.2026,"pat":0.4148,"habits":{"life":422.081,"hid":0.281,"eat":0.44,"bite":0.001,"kids":0.964},"peak":94,"note":"標準の海で875刻に現れ、6,496刻に絶えた。最盛期94個体","sea":{"seed":1001,"params":{"V":1},"founders":[{"kind":0,"n":80,"genes":[1,1,3,0],"sd":0.4}]}},{"name":"スミレコモリビト","kind":0,"type":[0.591,0.888,1.156,-2.695],"hue":0.3681,"pat":0.4491,"habits":{"life":343.662,"hid":0.261,"eat":0.434,"bite":0,"kids":0.997},"peak":100,"note":"変わりにくい海で最後まで栄えた。最盛期100個体","sea":{"seed":1002,"params":{"V":0.25},"founders":[{"kind":0,"n":80,"genes":[-1,-1,0,-3],"sd":0.4}]}},{"name":"ツツジコモリウツシ","kind":0,"type":[-0.343,0.347,-0.06,-2.7],"hue":0.5263,"pat":0.5343,"habits":{"life":377.928,"hid":0.247,"eat":0.434,"bite":0,"kids":1.035},"peak":131,"note":"変わりにくい海で1,510刻に現れ、10,393刻に絶えた。最盛期131個体","sea":{"seed":1002,"params":{"V":0.25},"founders":[{"kind":0,"n":80,"genes":[-1,-1,0,-3],"sd":0.4}]}},{"name":"ボタンコモリビト","kind":0,"type":[1.228,1.048,1.686,-3.317],"hue":0.5498,"pat":0.2392,"habits":{"life":381.629,"hid":0.201,"eat":0.504,"bite":0.003,"kids":1.037},"peak":139,"note":"変わりつづける海で最後まで栄えた。最盛期139個体","sea":{"seed":1004,"params":{"V":16},"founders":[{"kind":0,"n":80,"genes":[-1,-1,0,-3],"sd":0.4}]}},{"name":"フジコモリ","kind":0,"type":[0.537,0.705,1.381,-1.988],"hue":0.6523,"pat":0.2882,"habits":{"life":343.991,"hid":0.214,"eat":0.544,"bite":0.007,"kids":0.98},"peak":110,"note":"変わりつづける海で3,592刻に現れ、8,281刻に絶えた。最盛期110個体","sea":{"seed":1004,"params":{"V":16},"founders":[{"kind":0,"n":80,"genes":[-1,-1,0,-3],"sd":0.4}]}},{"name":"キキョウウスメ","kind":0,"type":[-1.089,0.757,1.793,0.122],"hue":0.6815,"pat":0.8151,"habits":{"life":300.496,"hid":0.268,"eat":0.486,"bite":0.004,"kids":1.019},"peak":88,"note":"濁った海で最後まで栄えた。最盛期88個体","sea":{"seed":1003,"params":{"clarity":0.5},"founders":[{"kind":0,"n":80,"genes":[1,1,3,0],"sd":0.4}]}},{"name":"アイワスレ","kind":0,"type":[0.178,-0.44,2.49,-0.023],"hue":0.7255,"pat":0.9564,"habits":{"life":603.92,"hid":0.104,"eat":0.532,"bite":0.002,"kids":0.98},"peak":32,"note":"濁った海で3,616刻に現れ、5,765刻に絶えた。最盛期32個体","sea":{"seed":1003,"params":{"clarity":0.5},"founders":[{"kind":0,"n":80,"genes":[1,1,3,0],"sd":0.4}]}},{"name":"スミレコモリ","kind":0,"type":[1.445,2.056,2.734,-2.326],"hue":0.3865,"pat":0.7012,"habits":{"life":444.253,"hid":0.194,"eat":0.46,"bite":0,"kids":1.023},"peak":69,"note":"澄んだ海で最後まで栄えた。最盛期69個体","sea":{"seed":1001,"params":{"clarity":2},"founders":[{"kind":0,"n":80,"genes":[1,1,3,0],"sd":0.4}]}},{"name":"ツツジヒトスジヒゲ","kind":0,"type":[1.238,2.123,2.924,-2.08],"hue":0.4737,"pat":0.7533,"habits":{"life":359.103,"hid":0.267,"eat":0.432,"bite":0.002,"kids":0.872},"peak":19,"note":"澄んだ海で6,246刻に現れ、8,643刻に絶えた。最盛期19個体","sea":{"seed":1001,"params":{"clarity":2},"founders":[{"kind":0,"n":80,"genes":[1,1,3,0],"sd":0.4}]}},{"name":"トクサヒトスジ","kind":0,"type":[0.476,1.637,2.533,-1.433],"hue":0.0356,"pat":0.0455,"habits":{"life":489.708,"hid":0.176,"eat":0.451,"bite":0,"kids":0.929},"peak":40,"note":"影のいない海で最後まで栄えた。最盛期40個体","sea":{"seed":1001,"params":{"calm":0,"peril":0},"founders":[{"kind":0,"n":80,"genes":[1,1,3,0],"sd":0.4}]}},{"name":"ハナダヒトスジ","kind":0,"type":[-0.012,0.178,3.66,-1.289],"hue":0.227,"pat":0.4539,"habits":{"life":366.984,"hid":0.332,"eat":0.416,"bite":0,"kids":1.017},"peak":88,"note":"影のいない海で1,092刻に現れ、6,754刻に絶えた。最盛期88個体","sea":{"seed":1001,"params":{"calm":0,"peril":0},"founders":[{"kind":0,"n":80,"genes":[1,1,3,0],"sd":0.4}]}},{"name":"ボタンワスレ","kind":0,"type":[-0.248,-0.179,2.446,-1.768],"hue":0.4649,"pat":0.0466,"habits":{"life":449.86,"hid":0,"eat":0.498,"bite":0,"kids":0.995},"peak":50,"note":"洞のない海で最後まで栄えた。最盛期50個体","sea":{"seed":1002,"params":{"shelters":0},"founders":[{"kind":0,"n":80,"genes":[-1,-1,0,-3],"sd":0.4}]}},{"name":"アサギコモリ","kind":0,"type":[-0.687,-0.35,1.028,-3.194],"hue":0.8871,"pat":0.1587,"habits":{"life":488.253,"hid":0,"eat":0.474,"bite":0.001,"kids":0.965},"peak":29,"note":"洞のない海で3,840刻に現れ、10,880刻に絶えた。最盛期29個体","sea":{"seed":1002,"params":{"shelters":0},"founders":[{"kind":0,"n":80,"genes":[-1,-1,0,-3],"sd":0.4}]}},{"name":"ソラノンキハネ","kind":1,"type":[0.609,0.126,0.301,0.553],"hue":0.171,"pat":0.383,"habits":{"life":285.734,"hid":0.014,"eat":0.562,"bite":0.006,"kids":1.019},"peak":75,"note":"こだまの海で最後まで栄えた。最盛期75個体","sea":{"seed":3000,"params":{"influx":0.9,"V":1,"clarity":1},"founders":[{"kind":1,"n":80,"mode":{"graze":true}}]}},{"name":"ルリノンキコダマ","kind":1,"type":[0.668,0.14,0.601,0.348],"hue":0.753,"pat":0.9582,"habits":{"life":266.016,"hid":0.032,"eat":0.58,"bite":0.008,"kids":1.015},"peak":98,"note":"こだまの海で215刻に現れ、11,607刻に絶えた。最盛期98個体","sea":{"seed":3000,"params":{"influx":0.9,"V":1,"clarity":1},"founders":[{"kind":1,"n":80,"mode":{"graze":true}}]}},{"name":"ミズトオメ","kind":1,"type":[0.765,0.342,0.478,0.629],"hue":0.1491,"pat":0.8034,"habits":{"life":477.631,"hid":0.042,"eat":0.504,"bite":0.002,"kids":1.02},"peak":74,"note":"こだまの澄んだ海で最後まで栄えた。最盛期74個体","sea":{"seed":3001,"params":{"influx":0.9,"V":1,"clarity":3},"founders":[{"kind":1,"n":80,"mode":{"graze":true}}]}},{"name":"ミズトオメコダマ","kind":1,"type":[0.882,0.404,0.711,0.37],"hue":0.1474,"pat":0.7708,"habits":{"life":511,"hid":0.09,"eat":0.484,"bite":0.001,"kids":0.966},"peak":17,"note":"こだまの澄んだ海で4,039刻に現れ、8,372刻に絶えた。最盛期17個体","sea":{"seed":3001,"params":{"influx":0.9,"V":1,"clarity":3},"founders":[{"kind":1,"n":80,"mode":{"graze":true}}]}}];
+// 「なぜ、いまこう動いたか」。実際に行動を決めた計算の数値だけから組み立てる
+(function (U) {
+  'use strict';
+  const { POLICIES, NP, HORIZON: T, log } = U;
+  const DIR = ['右', '右上', '左上', '左', '左下', '右下'];
+  const TERMS = [['food', '食べ物への期待'], ['info', '知りたさ'], ['fear', '危険を避ける'], ['save', '体力の節約'], ['habit', '習慣']];
+  const planName = p => { const q = POLICIES[p]; return q.len === 0 ? 'とどまる' : q.bend ? `${DIR[q.first]}→${DIR[(q.first + q.bend) % 6]}` : `${DIR[q.first]}へ${q.len}歩`; };
+
+  /** 決めた瞬間の写しを取る(World.onDecide から呼ぶ) */
+  function capture(W, a, out) {
+    const M = W.M, g = a.mind.g, grid = W.grid, base = a.pos * NP, inv = 1 / (2 * M.sigE * M.sigE), ok = [], t = { food: new Float64Array(NP), save: new Float64Array(NP), fear: new Float64Array(NP), info: new Float64Array(NP), habit: new Float64Array(NP) };
+    for (let p = 0; p < NP; p++) {
+      if (out.g[p] === Infinity) continue; ok.push(p);
+      let E = a.E, gc = 0; const k = (base + p) * T; // 何も食べず、かじられもしない場合の体力の項
+      for (let i = 1; i <= a.mode.H; i++) { const c = grid.path[k + i - 1]; E -= M.metab * (grid.shelter[c] ? M.shelterMetab : 1) + (i <= POLICIES[p].len ? M.move : 0); gc += (M.Estar - E) * (M.Estar - E) * inv; }
+      t.food[p] = -g.gamma * (out.ge[p] - gc); t.save[p] = -g.gamma * gc; t.fear[p] = -g.gamma * out.gh[p]; t.info[p] = g.gamma * g.kappa * out.ig[p]; t.habit[p] = log(out.hab[p]);
+    }
+    for (const [k] of TERMS) { let m = 0; for (const p of ok) m += t[k][p]; m /= ok.length; for (const p of ok) t[k][p] -= m; } // 計画の平均とくらべた差
+    return { t: W.t, id: a.id, pos: a.pos, E: a.E, q: Float64Array.from(out.q), choice: out.choice, terms: t, ok, qz: a.mind.qz,
+      // 動いた後では信念が書き換わるので、決めた瞬間の信念・観測・習慣を残す
+      f: Float64Array.from(a.mind.f), h: Float64Array.from(a.mind.f, (_, c) => a.mind.danger(c)), saw: new Map(Array.from({ length: grid.viewOff[a.pos + 1] - grid.viewOff[a.pos] }, (_, i) => [grid.viewCell[grid.viewOff[a.pos] + i], W.of[i]])), times: Float32Array.from(a.mind.habit.subarray(a.pos * 7, a.pos * 7 + 7)) };
+  }
+
+  /** 写しと、いまの本当の海から、文と棒の材料を作る */
+  function explain(W, a, s, info) {
+    const g = W.grid, p = s.choice, pol = POLICIES[p], v = {}; for (const [k] of TERMS) v[k] = s.terms[k][p];
+    let main = 'food'; for (const [k] of TERMS) if (v[k] > v[main]) main = k;
+    let top = s.ok[0]; for (const x of s.ok) if (s.q[x] > s.q[top]) top = x;
+    const inCave = !!g.shelter[s.pos], path = []; let c = s.pos; for (let i = 0; i < pol.len; i++) path.push(c = g.path[(s.pos * NP + p) * T + i]);
+    const end = c, toCave = !!g.shelter[end], thru = path.some(y => g.shelter[y]), allCave = inCave && path.every(y => g.shelter[y]);
+    const say = [], add = (text, tone) => say.push({ text, tone }), pct = x => (x > 0.995 ? '99%以上' : x < 0.005 ? '1%未満' : Math.round(x * 100) + '%'), dir = DIR[pol.first];
+    const seen = c => { const t = info.seen ? info.seen[c] : 0; return t > 0 ? s.t - t : -1; }, eating = !pol.len && a.got === 1;
+    add(eating ? 'その場で藻を食べている。' + (W.food[s.pos] ? '' : 'いま、食べ尽くした。') : !pol.len && s.f[s.pos] > 0.5 ? 'ここに藻があると思ってとどまったが、無かった。' : !pol.len ? (inCave ? '洞の中でじっとしている。' : 'その場にとどまっている。') : allCave ? `洞の中を${dir}へ動いている。` : inCave && !toCave ? `洞を出て${dir}へ向かう。` : !inCave && toCave ? `${dir}の洞へ向かっている。` : `${dir}へ向かっている${thru && !inCave ? '（洞を通り抜ける）' : ''}。`);
+    const luck = s.q[p] < 0.5 * s.q[top]; let mark = -1, near = -1; // mark: 理由になったマス / near: 洞の外に実際にある藻
+    if (luck) add(`いちばん選ばれやすかった計画は「${planName(top)}」。くじ引きの結果、こちらになった。`);
+    else if (v[main] < 0.15) add('どの計画もほとんど差がない。');
+    else if (main === 'food' && !eating) {
+      let b = -1, d = 0; path.forEach((y, i) => { if (b < 0 || s.f[y] * (T - i) > s.f[b] * (T - d + 1)) { b = y; d = i + 1; } });
+      if (b >= 0 && s.f[b] >= 0.3) {
+        mark = b; add(`${d}歩先に光藻があると信じている（確信 ${pct(s.f[b])}）。`, 'food'); const ago = seen(b), e = info.gone && info.gone[b];
+        if (W.food[b]) add('実際、そこに藻がある。');
+        else if (e && e.t === s.t) add(`ちょうどいま、${e.by !== 'eaten' ? '藻が消えた' : e.id === a.id ? '自分で食べ尽くした' : '他の個体が食べ尽くした'}。`, 'wrong');
+        else { add('しかし、そこには何もない。', 'wrong'); if (ago === 0) add(s.saw.get(b) ? 'いま、見まちがえている。' : '「無い」と見えても、信念を変えていない。', 'wrong'); else if (ago > 0) add(e && e.t > s.t - ago ? `${ago}刻前に見たきりで、そのあと${e.by !== 'eaten' ? '藻は消えた' : e.id === a.id ? '自分で食べ尽くした' : '他の個体が食べ尽くした'}。` : `${ago}刻前に見たきり。そのときも、もう無かった。`); }
+      } else if (pol.len) add('はっきりした当てはないが、藻に出会える見込みが高いと見積もった。'); else if (!(s.f[s.pos] > 0.5)) add('動くより、ここにいる方が食べられる見込みが高いと見積もった。');
+    } else if (main === 'info') { let n = 0; for (let j = g.infoOff[s.pos * NP + p]; j < g.infoOff[s.pos * NP + p + 1]; j++) { const y = g.uCell[g.uOff[s.pos] + g.infoIdx[j]]; if (seen(y) < 0 || seen(y) > 20) n++; } add(n > 5 ? `しばらく見ていない${n}マスを、確かめられるから。` : 'そのあたりをもっとよく見たいから。', 'info'); }
+    else if (main === 'fear') { // ほかの計画なら通るのに、この計画は通らない、危ないマス
+      const w = new Map(), mine = new Set([s.pos, ...path]); for (const x of s.ok) for (let i = 0; i < a.mode.H; i++) { const y = g.path[(s.pos * NP + x) * T + i]; if (!mine.has(y) && !g.shelter[y]) w.set(y, (w.get(y) || 0) + s.h[y]); } let b = -1; for (const [y, k] of w) if (b < 0 || k > w.get(b)) b = y;
+      if (b >= 0 && s.h[b] > 0.3) { mark = b; add(`${g.dist(b, s.pos)}マス先に影がいると思い、そこを通る計画を避けた（確信 ${pct(s.h[b])}）。`, 'fear'); if (!W.dang[b]) add('実際には、そこに影はいない。', 'wrong'); } else add('かじられる見込みがいちばん小さい方を選んだ。', 'fear');
+      const real = W.shadows.reduce((x, q) => Math.min(x, g.dist(q.c, s.pos)), 99); if (W.dang[s.pos]) add('いま、影の中にいる。', 'wrong'); else if (real <= 5 && b >= 0 && (s.h[b] <= 0.3 || W.dang[b])) add(`実際、${real - 1}マス先まで影が来ている。`); else if (real > 5) add('近くに影はいない。', 'wrong');
+    } else if (main === 'habit') { const n = Math.round(s.times[pol.first]); add(n ? `ここではいつもこうしてきたから（これまで${n}回）。` : 'ほかの動きをする習慣も、ここには無いから。', 'habit'); }
+    else if (main === 'save') add(!pol.len ? (inCave ? '外へ出ても割に合わないと見積もり、体力を守っている。' : '動いても得るものが少ないと見積もり、体力を守っている。') : toCave ? '代謝の下がる洞で、体力の減りを抑えるつもりでいる。' : '体力の減りが少ない方を選んだ。');
+    if (inCave && !pol.len) { // 暗い部屋の罠
+      let b = -1; for (const y of g.ball(s.pos, 8).cells) if (W.food[y]) { b = y; break; }
+      if (b >= 0 && s.f[b] >= 0.5) { near = b; add(`${g.dist(b, s.pos)}マス先に藻がある。本人も ${pct(s.f[b])} と見積もっているが、出ていかない。`); } else if (b >= 0) { near = b; add(`実際には、${g.dist(b, s.pos)}マス先に藻がある。`, 'wrong'); add(`本人の見積もりは ${pct(s.f[b])}。${g.window ? '' : '洞の中からは確かめられない。'}`); }
+    }
+    const rows = s.ok.slice().sort((x, y) => s.q[y] - s.q[x]).slice(0, 4); if (!rows.includes(p)) rows[3] = p;
+    return { say, main, luck, mark, near, rows: rows.map(x => ({ p: x, name: planName(x), q: s.q[x], chosen: x === p, v: TERMS.map(([k]) => s.terms[k][x]) })) };
+  }
+  Object.assign(U, { Why: { capture, explain, TERMS, planName, DIR } });
+})(globalThis.Utsushi || (globalThis.Utsushi = {}));
+
+// 生き物の姿と、しぐさ。
+// 姿は遺伝子から決まる(眼=感覚の精度、殻=事前信念の精度、体の細さ=方策の精度、腕=好奇心、色とひれ=行動に影響しない目印)。
+// しぐさは、その個体の体力・信念・行動の値だけから決める。海の状態は読むだけで、書き込まない。
+(function (U) {
+  'use strict';
+  const { sin, cos, PI, max, min, abs, round, floor, atan2, hypot } = Math, TAU = PI * 2;
+  const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => (x < a ? a : x > b ? b : x), step = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const rnd = n => { const x = sin(n * 127.1 + 11.7) * 43758.5453; return x - floor(x); }; // 絵だけに使う
+  const ANG = [0, -PI / 3, -2 * PI / 3, PI, 2 * PI / 3, PI / 3];
+  const turn = (a, b, k) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return a + d * k; };
+
+  // ---- 色 ----
+  // species.js の名づけ(ワカバ…ツツジ)と同じ順。暗い海で見えるよう、伝統色を明るい側へ寄せてある
+  const WA = ['a8d06a', '6fb487', '58bfa2', '35bfcb', '86d3e6', '93c6f3', '4fa3e0', '5a7fe6', '4390c4', '7f7be0', 'b9b4f2', '9c79dc', 'd488cf', 'f07fb3', 'f56a9f'].map(h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)));
+  const mix = (a, b, t) => [0, 1, 2].map(i => round(lerp(a[i], b[i], t))), css = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+  const tone = v => { const x = clamp(v * WA.length - 0.5, 0, WA.length - 1), i = min(WA.length - 2, floor(x)); return mix(WA[i], WA[i + 1], x - i); }, place = hue => 1 - abs(2 * hue - 1);
+  const WHITE = [255, 255, 255], NIGHT = [18, 14, 48], cache = new Map();
+  const PRINT = { base: 'rgb(196,220,240)', light: 'rgb(255,255,255)', deep: 'rgb(94,142,190)', accent: 'rgb(226,239,250)', tip: 'rgb(255,255,255)', gold: 'rgb(255,255,255)', dark: 'rgb(12,44,92)', print: true };
+  function skin(a, print) {
+    if (print) return PRINT; if (a.kind) return ECHO; const key = round(a.hue * 200) * 64 + round(a.pat * 32); let s = cache.get(key); if (s) return s;
+    const v = place(a.hue), base = tone(v), q = v + 0.36 + 0.26 * a.pat, acc = tone(q - floor(q)); // 差し色は、体の色から離れた色にする
+    s = { base: css(base), light: css(mix(base, WHITE, 0.66)), deep: css(mix(base, NIGHT, 0.62)), accent: css(acc), tip: css(mix(acc, WHITE, 0.55)), gold: 'rgb(255,214,102)', dark: 'rgb(10,8,28)' }; if (cache.size > 3000) cache.clear(); cache.set(key, s); return s;
+  }
+  const ECHO = { base: 'rgb(226,214,190)', light: 'rgb(255,248,232)', deep: 'rgb(120,104,96)', accent: 'rgb(240,226,196)', tip: 'rgb(255,250,238)', gold: 'rgb(255,214,102)', dark: 'rgb(30,22,24)' };
+  const colorOf = hue => css(tone(place(hue)));
+
+  // ---- しぐさ ----
+  const poses = new WeakMap(), REST = { ang: 0, bend: 0, spd: 0.35, fear: 0, eat: 0, hurt: 0, E: 0.66, curl: 0, look: 0, gaze: 0.4, grow: 1, old: 0, ph: 0, tick: -1, time: 0 };
+  /** まわり7マスでいちばん強い「影がいる」という信念と、そこに実際に影がいるか */
+  function dread(W, a) { const nb = W.grid.nb, P = [a.pos, 0, 1, 2, 3, 4, 5].map((v, i) => (i ? nb[a.pos * 6 + v] : v)); let h = 0, real = false; for (const c of P) { if (W.dang[c]) real = true; if (a.mind && !W.grid.shelter[c]) h = max(h, a.mind.danger(c)); } return { h, real }; }
+  /** この個体のいまの姿勢。1刻に1度だけ海と信念を読み、あとは滑らかに近づける */
+  function pose(W, a, o) {
+    let p = poses.get(a); const face = a.act < 6 ? ANG[a.act] : null;
+    if (!p) poses.set(a, p = { ...REST, ang: face == null ? rnd(a.id) * TAU : face, E: a.E, ph: rnd(a.id + 3) * 9, time: o.time, to: {} });
+    if (p.tick !== W.t) {
+      p.tick = W.t; const cave = W.grid.shelter[a.pos], q = p.to; q.spd = a.prev !== a.pos ? 1 : 0; q.eat = a.got ? 1 : 0; q.E = a.E; q.fear = a.mind ? step(0.12, 0.6, dread(W, a).h) : 0; q.curl = cave && a.act === 6 && !a.got ? 1 : 0; q.old = step(600, 1000, a.age); q.grow = 0.55 + 0.45 * step(0, 70, a.age); if (a.pain) { p.hurt = 1; p.bit = true; }
+      let b = -1, bv = 0.3; if (a.mind && !o.fast) { const g = W.grid; for (let j = g.viewOff[a.pos]; j < g.viewOff[a.pos + 1]; j++) { const c = g.viewCell[j], d = g.viewDist[j]; if (!d || d > 3 || g.shelter[c]) continue; const v = max(a.mind.f[c], a.mind.danger(c) * 1.4) - d * 0.06; if (v > bv) { bv = v; b = c; } } } // 視線の先: 近くで最も強く「何かある」と信じているマス
+      if (b >= 0) { const w = W.P.W, h = W.P.H; let dx = b % w - a.pos % w + (((b / w | 0) & 1) - ((a.pos / w | 0) & 1)) * 0.5, dy = (b / w | 0) - (a.pos / w | 0); dx -= w * round(dx / w); dy -= h * round(dy / h); q.look = atan2(dy * 0.866, dx); q.gaze = 1; } else { q.look = null; q.gaze = 0.3; }
+    }
+    const dt = clamp(o.time - p.time, 0, 0.1); p.time = o.time; const q = p.to, e = o.fast || o.still ? 1 : 1 - Math.exp(-dt * 7), slow = o.fast || o.still ? 1 : 1 - Math.exp(-dt * 2.6), was = p.ang;
+    if (face != null) p.ang = turn(p.ang, face, e); p.bend = lerp(p.bend, clamp(turn(0, p.ang - was, 1) / max(dt, 0.016) * -0.35, -1.1, 1.1), o.fast ? 1 : e * 0.6); if (o.fast || o.still) p.bend = 0;
+    for (const k of ['spd', 'eat', 'fear', 'gaze']) p[k] = lerp(p[k], q[k], e); for (const k of ['E', 'curl', 'grow', 'old']) p[k] = lerp(p[k], q[k], slow); p.hurt *= Math.exp(-dt * 2.2); if (!o.still) p.ph += dt * (1.7 + 5.2 * p.spd) * (0.55 + 0.6 * p.E) * (1 - 0.55 * p.curl);
+    p.look = turn(p.look, q.look == null ? p.ang : q.look, e); return p;
+  }
+  /** しぐさを言葉にする。pose と同じ値としきい値を使う */
+  function mood(W, a) {
+    const pc = v => round(v * 100) + '%', cave = W.grid.shelter[a.pos];
+    if (a.kind) return a.pain ? 'かじられて、縮んだ。' : a.got ? '体を鳴らしながら、藻を食べている。' : cave ? '洞の中で、鳴りをひそめている。' : '体を鳴らしながら泳いでいる。眼はない。';
+    if (a.pain) return 'かじられて、墨を吐いた。'; const d = dread(W, a);
+    if (d.h > 0.3) return `腕を縮め、斑点を広げている。すぐ近くに影がいると思っている（${pc(d.h)}）。${d.real ? '' : '実際にはいない。'}`;
+    if (a.E > 0.8) return `体がくびれてきた。体力が90%になると分裂する（いま${pc(a.E)}）。`; if (a.got) return '腕で藻をたぐり寄せ、のみこんでいる。'; if (cave && a.act === 6) return '洞の中で丸くなり、眼を細めている。';
+    if (a.E < 0.25) return `やせて、体が透けている（体力 ${pc(a.E)}）。`; return a.prev !== a.pos ? '腕を伸ばして泳いでいる。' : '水の中をただよっている。';
+  }
+
+  // ---- 体の骨組み ----
+  // 体型は4つの系統: 0 コウイカ形(裳) / 1 クリオネ形(翼) / 2 ゴカイ形(櫂) / 3 ウミウシ形(房)。行動には影響しない目印
+  const FORMS = [[0.6, 0.84, 0.97, 1, 0.98, 0.92, 0.8, 0.58, 0.26], [0.74, 0.6, 0.84, 1, 0.92, 0.7, 0.46, 0.25, 0.08], [0.72, 0.7, 0.8, 0.84, 0.82, 0.77, 0.66, 0.48, 0.2], [0.74, 0.86, 0.95, 1, 1, 0.98, 0.9, 0.72, 0.4]];
+  const BUILD = [{ len: 1, wide: 1, wave: 1, arm: 1, tip: 1 }, { len: 1.12, wide: 0.92, wave: 0.8, arm: 0.72, tip: 1.5 }, { len: 1.5, wide: 0.66, wave: 1.5, arm: 0.62, tip: 0.8 }, { len: 1.06, wide: 0.98, wave: 0.6, arm: 1.5, tip: 1.9 }];
+  const clan = a => min(3, floor(a.pat * 4)), K = 9, X = new Float64Array(K), Y = new Float64Array(K), NX = new Float64Array(K), NY = new Float64Array(K), R = new Float64Array(K), OX = new Float64Array(2 * K + 2), OY = new Float64Array(2 * K + 2);
+  function spine(s, m, p, k) {
+    const FORM = FORMS[k], B = BUILD[k], len = (1.36 + 0.055 * m) * s * B.len, ds = len / (K - 1), half = clamp(0.47 - 0.055 * m, 0.19, 0.55) * s * B.wide * (0.74 + 0.36 * p.E) * (1 - 0.12 * p.fear), split = step(0.78, 0.9, p.E), amp = s * (0.03 + 0.1 * p.spd) * (1 - p.curl) * B.wave; let x = 0, y = 0, th = 0, mx = 0, my = 0;
+    for (let i = 0; i < K; i++) { const u = i / (K - 1); X[i] = x; Y[i] = y; mx += x; my += y; R[i] = half * FORM[i] * (1 - 0.5 * split * Math.exp(-(((u - 0.52) / 0.12) ** 2))); th += (p.bend * 0.9 + p.curl * (k === 2 ? 5 : 3.5)) / (K - 1); x -= cos(th) * ds; y -= sin(th) * ds; }
+    mx = mx / K - 0.04 * s; my /= K; for (let i = 0; i < K; i++) { X[i] -= mx; Y[i] -= my; }
+    for (let i = 0; i < K; i++) { const a = max(0, i - 1), b = min(K - 1, i + 1), dx = X[a] - X[b], dy = Y[a] - Y[b], d = hypot(dx, dy) || 1; NX[i] = -dy / d; NY[i] = dx / d; }
+    for (let i = 0; i < K; i++) { const u = i / (K - 1), w = amp * u ** 1.4 * sin(p.ph - u * 4.2); X[i] += NX[i] * w; Y[i] += NY[i] * w; } return split;
+  }
+  const at = (u, side) => { const f = clamp(u, 0, 1) * (K - 1), i = min(K - 2, floor(f)), t = f - i, r = lerp(R[i], R[i + 1], t) * side; return [lerp(X[i], X[i + 1], t) + lerp(NX[i], NX[i + 1], t) * r, lerp(Y[i], Y[i + 1], t) + lerp(NY[i], NY[i + 1], t) * r]; };
+  /** 点の列を、角のない閉じた線にする */
+  function loop(g, xs, ys, n) { g.beginPath(); g.moveTo((xs[n - 1] + xs[0]) / 2, (ys[n - 1] + ys[0]) / 2); for (let i = 0; i < n; i++) { const j = (i + 1) % n; g.quadraticCurveTo(xs[i], ys[i], (xs[i] + xs[j]) / 2, (ys[i] + ys[j]) / 2); } g.closePath(); }
+  function hull(g, k, soft, ph, sx = 0, sy = 0) {
+    let n = 0; const put = (x, y) => { OX[n] = x + sx; OY[n++] = y + sy; }; for (let i = 0; i < K; i++) { const r = R[i] * k * (1 + soft * 0.1 * sin(ph * 0.8 + i * 1.9)); put(X[i] + NX[i] * r, Y[i] + NY[i] * r); }
+    const e = K - 1; put(X[e] - NY[e] * R[e], Y[e] + NX[e] * R[e]); for (let i = e; i >= 0; i--) { const r = R[i] * k * (1 + soft * 0.1 * sin(ph * 0.8 + i * 1.9 + 2)); put(X[i] - NX[i] * r, Y[i] - NY[i] * r); }
+    put(X[0] + NY[0] * R[0] * k * 0.95, Y[0] - NX[0] * R[0] * k * 0.95); loop(g, OX, OY, n);
+  }
+
+  // ---- ひれ(4つの系統。行動に影響しない) ----
+  function fins(g, s, a, p, c, al, lod) {
+    const kind = min(3, floor(a.pat * 4)), v = a.pat * 4 - kind, torn = p.old, ph = p.ph; g.lineJoin = 'round';
+    if (kind === 0) { // 裳: 体のまわりで波打つ薄いひれ
+      const n = lod ? 13 : 8, w = s * (0.2 + 0.12 * v); g.fillStyle = c.accent; for (const d of [-1, 1]) { g.globalAlpha = al * 0.42; g.beginPath(); for (let i = 0; i <= n; i++) { const [x, y] = at(0.1 + 0.86 * i / n, d * 0.8); g.lineTo(x, y); } for (let i = n; i >= 0; i--) { const u = 0.1 + 0.86 * i / n, [x, y] = at(u, d), j = min(K - 1, round(u * (K - 1))), e = w * sin(PI * i / n) ** 0.6 * (0.72 + 0.36 * sin(ph * 1.25 - i * 1.15 * (13 / n) * 0.8 + d) - torn * 0.4 * rnd(i + a.id)); g.lineTo(x + NX[j] * d * e, y + NY[j] * d * e); } g.fill(); if (lod) { g.globalAlpha = al * 0.8; g.strokeStyle = c.tip; g.lineWidth = max(0.6, s * 0.022); g.stroke(); } }
+    } else if (kind === 1) { // 翼: はばたく一対
+      const b = sin(ph * 1.2), sp = s * (0.62 + 0.2 * v) * (0.62 + 0.38 * b) * (1 - 0.5 * p.curl), i = 2; g.fillStyle = c.accent; for (const d of [-1, 1]) { const [x, y] = at(0.2, d * 0.7), [x2, y2] = at(0.5, d * 0.8), nx = NX[i] * d, ny = NY[i] * d, bx = -NY[i] * -1, by = NX[i] * -1, sw = s * (0.18 - 0.3 * b); const tx = x + nx * sp - bx * sw, ty = y + ny * sp - by * sw; g.globalAlpha = al * 0.5; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + nx * sp * 0.5 + bx * s * 0.16, y + ny * sp * 0.5 + by * s * 0.16, tx + bx * s * 0.14, ty + by * s * 0.14, tx, ty); g.bezierCurveTo(tx - bx * s * 0.2, ty - by * s * 0.2, x2 + nx * sp * 0.4, y2 + ny * sp * 0.4, x2, y2); g.closePath(); g.fill(); g.globalAlpha = al * 0.85; g.strokeStyle = c.tip; g.lineWidth = max(0.6, s * 0.028); g.stroke(); if (lod) { g.globalAlpha = al * 0.45; g.beginPath(); for (const q of [0.35, 0.65]) { g.moveTo(lerp(x, x2, q), lerp(y, y2, q)); g.lineTo(lerp(lerp(x, x2, q), tx, 0.82), lerp(lerp(y, y2, q), ty, 0.82)); } g.stroke(); } }
+    } else if (kind === 2) { // 櫂: 順に漕ぐ、たくさんの足
+      const n = lod ? 9 : 6, l = s * (0.24 + 0.12 * v); g.strokeStyle = c.accent; g.lineCap = 'round'; g.globalAlpha = al * 0.85; g.lineWidth = max(0.8, s * 0.06); const tips = []; g.beginPath(); for (const d of [-1, 1]) for (let i = 0; i < n; i++) { const u = 0.14 + 0.74 * i / (n - 1), [x, y] = at(u, d * 0.9), j = min(K - 1, round(u * (K - 1))), w = sin(ph * 1.5 - i * 0.95), e = l * sin(PI * (0.18 + 0.72 * i / n)) * (torn > 0.3 && rnd(i + d + a.id) < torn * 0.4 ? 0.3 : 1), fx = NY[j], fy = -NX[j]; const tx = x + NX[j] * d * e - fx * e * (0.35 + 0.5 * w), ty = y + NY[j] * d * e - fy * e * (0.35 + 0.5 * w); g.moveTo(x, y); g.quadraticCurveTo(x + NX[j] * d * e * 0.7, y + NY[j] * d * e * 0.7, tx, ty); tips.push(tx, ty); } g.stroke(); if (lod) { g.fillStyle = c.tip; g.beginPath(); for (let i = 0; i < tips.length; i += 2) { g.moveTo(tips[i] + s * 0.04, tips[i + 1]); g.arc(tips[i], tips[i + 1], s * 0.04, 0, TAU); } g.fill(); }
+    } else { // 房: 背に並ぶ、光る突起
+      const n = lod ? 13 : 7, l = s * (0.3 + 0.16 * v); g.lineCap = 'round'; g.strokeStyle = c.accent; g.globalAlpha = al * 0.8; g.lineWidth = max(0.8, s * 0.085); const tips = []; g.beginPath(); for (let i = 0; i < n; i++) { const u = 0.36 + 0.6 * i / (n - 1), d = i % 2 ? 1 : -1, [x, y] = at(u, d * 0.62), j = min(K - 1, round(u * (K - 1))), w = 0.35 * sin(ph * 0.9 + i * 1.7), e = l * (0.7 + 0.5 * rnd(i + 5)) * (1 - torn * 0.35), an = atan2(NY[j] * d, NX[j] * d) + d * (0.75 + w); const tx = x + cos(an) * e, ty = y + sin(an) * e; g.moveTo(x, y); g.lineTo(tx, ty); tips.push(tx, ty); } g.stroke(); g.fillStyle = c.tip; g.globalAlpha = al * 0.95; g.beginPath(); for (let i = 0; i < tips.length; i += 2) { g.moveTo(tips[i] + s * 0.055, tips[i + 1]); g.arc(tips[i], tips[i + 1], s * 0.055, 0, TAU); } g.fill(); }
+  }
+
+  /** 尾。0 なし / 1 二枚の尾びれ / 2 長い二本の糸 / 3 背の花のような鰓 */
+  function tail(g, s, a, p, c, al, lod, t) {
+    const k = clan(a), e = K - 1, bx = -NY[e], by = NX[e]; if (k === 0 || (!lod && k === 3)) return; g.lineCap = 'round'; g.lineJoin = 'round';
+    if (k === 1) { g.fillStyle = c.accent; for (const d of [-1, 1]) { const w = 0.5 + 0.14 * sin(p.ph * 1.4 + d), x = X[e], y = Y[e], q = (f, h) => [x + bx * s * f + NX[e] * d * s * h, y + by * s * f + NY[e] * d * s * h]; g.globalAlpha = al * 0.6; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(...q(0.06, 0.3 * w), ...q(0.34, 0.52 * w), ...q(0.46, 0.4 * w)); g.bezierCurveTo(...q(0.3, 0.2), ...q(0.14, 0.05), x, y); g.fill(); g.globalAlpha = al * 0.8; g.strokeStyle = c.tip; g.lineWidth = max(0.5, s * 0.02); g.stroke(); } }
+    else if (k === 2) { g.strokeStyle = c.accent; g.globalAlpha = al * 0.8; g.lineWidth = max(0.6, s * 0.032); g.beginPath(); for (const d of [-1, 1]) { let x = X[e], y = Y[e], th = atan2(by, bx) + d * 0.34; g.moveTo(x, y); for (let i = 0; i < 6; i++) { x += cos(th) * s * 0.14; y += sin(th) * s * 0.14; th += 0.32 * sin(p.ph * 0.9 - i * 0.9 + d) - d * 0.05; g.lineTo(x, y); } } g.stroke(); }
+    else { const [x, y] = at(0.8, 0), n = 8; g.globalAlpha = al * 0.95; g.strokeStyle = c.tip; g.lineWidth = s * 0.035; g.beginPath(); for (let i = 0; i < n; i++) { const an = i / n * TAU + 0.2 * sin(p.ph * 0.5 + i), l = s * (0.2 + 0.03 * sin(p.ph * 0.8 + i * 2)) * (1 - 0.6 * p.fear); g.moveTo(x, y); g.quadraticCurveTo(x + cos(an) * l * 0.6, y + sin(an) * l * 0.6, x + cos(an + 0.35) * l, y + sin(an + 0.35) * l); for (const q of [0.55, 0.8]) for (const d of [-1, 1]) { const qx = x + cos(an + 0.35 * q * q) * l * q, qy = y + sin(an + 0.35 * q * q) * l * q; g.moveTo(qx, qy); g.lineTo(qx + cos(an + d * 0.9) * l * 0.28, qy + sin(an + d * 0.9) * l * 0.28); } } g.stroke(); }
+  }
+
+  /** 腕。好奇心が強いほど、多く長い。食べるときは内へ巻き、怯えると縮む */
+  function arms(g, s, a, p, c, al, lod, t, fine) {
+    const k = a.x[3], B = BUILD[clan(a)], n = clamp(round(3 + (k + 6) * 0.95), 3, 12), len = clamp(0.4 + (k + 6) * 0.16, 0.4, 1.8) * s * (1 - 0.55 * p.fear) * (1 - 0.35 * p.eat) * (1 - 0.6 * p.curl), open = (0.42 + 0.05 * (k + 6)) * (1 - 0.6 * p.fear) * (1 + 0.5 * p.eat), hd = atan2(-NX[0], NY[0]), hx = X[0] + NY[0] * R[0] * 0.5, hy = Y[0] - NX[0] * R[0] * 0.5, S = lod ? 5 : 3, tips = []; let reach = [hx, hy];
+    g.lineCap = 'round'; g.lineJoin = 'round'; const paths = [];
+    for (let j = 0; j < n; j++) { const u = n > 1 ? j / (n - 1) - 0.5 : 0, sd = u >= 0 ? 1 : -1, L = len * (j % 5 === 1 ? 1.28 : 0.72 + 0.3 * rnd(j + 2)) / S; let th = hd + u * 2 * open + 0.12 * sin(t * 1.3 + j * 2.1 + a.id), x = hx - sin(hd) * u * R[0] * 1.3, y = hy + cos(hd) * u * R[0] * 1.3; const P = [x, y], cu = (sd * (0.1 + 0.34 * p.spd) * (1 - p.eat) - sd * 1.05 * p.eat) * (5 / S); for (let i = 0; i < S; i++) { x += cos(th) * L; y += sin(th) * L; th += cu * (0.6 + i * 0.22) + 0.26 * sin(p.ph * 0.9 - i * 1.1 + j * 1.9) * (1 + p.eat * 0.6); P.push(x, y); } paths.push(P); tips.push(x, y); if (hypot(x, y) > hypot(...reach)) reach = [x, y]; }
+    const draw = upto => { g.beginPath(); for (const P of paths) { g.moveTo(P[0], P[1]); const m = min(P.length, upto * 2 + 2); for (let i = 2; i < m - 2; i += 2) g.quadraticCurveTo(P[i], P[i + 1], (P[i] + P[i + 2]) / 2, (P[i + 1] + P[i + 3]) / 2); g.lineTo(P[m - 2], P[m - 1]); } g.stroke(); };
+    g.strokeStyle = c.base; g.globalAlpha = al * 0.85; g.lineWidth = max(0.7, s * 0.034 * B.arm); draw(S); if (lod) { g.lineWidth = s * 0.07 * B.arm; draw(2); if (fine) { g.lineWidth = s * 0.1 * B.arm; draw(1); g.strokeStyle = c.light; g.globalAlpha = al * 0.3; g.lineWidth = s * 0.018 * B.arm; draw(4); } } g.fillStyle = c.tip; g.globalAlpha = al; g.beginPath(); const r = max(0.7, s * 0.034 * B.tip); for (let i = 0; i < tips.length; i += 2) { g.moveTo(tips[i] + r, tips[i + 1]); g.arc(tips[i], tips[i + 1], r, 0, TAU); } g.fill(); return reach;
+  }
+
+  /**
+   * うつし、またはこだまを1個体描く。g は描く先、s は体の半分の長さ。
+   * o: { pose, print(青写真として描く), still, lens(g,x,y,r)(核の中に映すもの) }。眼・殻・腕・体の位置を返す
+   */
+  function creature(g, x, y, s, ang, a, t, o = {}) {
+    const p = o.pose || { ...REST, ph: o.still ? 1.2 : t * 2.1 + (a.id || 0) }, c = skin(a, o.print), A0 = g.globalAlpha; g.save(); g.translate(x, y); g.rotate(ang); s *= p.grow; if (p.fear > 0.3 && !o.still) g.translate(sin(t * 47) * s * 0.025 * p.fear, 0);
+    if (a.kind) { const r = echo(g, s, a, p, c, A0, t, o); g.restore(); return r; }
+    const [z, w, m] = a.x, lod = s >= 13, fine = lod && !o.plain, soft = clamp((1.6 - m) / 3, 0, 1), thin = step(0.32, 0.08, p.E), al = A0 * (1 - 0.42 * thin), fam = clan(a), split = spine(s, m, p, fam);
+    tail(g, s, a, p, c, al, lod, t); fins(g, s, a, p, c, al, lod); const reach = arms(g, s, a, p, c, al, lod, t, fine);
+    // 体: 透ける膜、縁の光、上からの光
+    hull(g, 1, soft, p.ph); if (o.print) { g.globalAlpha = al * 0.55; g.fillStyle = c.base; } else { const q = g.createLinearGradient(X[0], Y[0], X[K - 1], Y[K - 1]); q.addColorStop(0, c.light); q.addColorStop(0.32, c.base); q.addColorStop(1, c.deep); g.fillStyle = q; g.globalAlpha = al * (0.86 - 0.24 * thin); } g.fill(); g.globalAlpha = al * (lod ? 0.55 : 0.9); g.strokeStyle = c.light; g.lineWidth = max(0.7, s * 0.02); g.stroke();
+    if (lod) { const lx = sin(ang) * -s * 0.05, ly = cos(ang) * -s * 0.05; if (!o.print && fine) { g.globalAlpha = al * 0.34; g.fillStyle = c.deep; hull(g, 0.86, soft, p.ph, -lx * 0.5, -ly * 0.5); g.fill(); g.globalAlpha = al * 0.42; g.fillStyle = c.base; hull(g, 0.76, soft, p.ph, lx * 0.5, ly * 0.5); g.fill(); } spots(g, s, a, p, c, al, fam, fine); g.globalAlpha = al * 0.2; g.fillStyle = c.light; hull(g, 0.42, soft, p.ph, lx * 2.1, ly * 2.1); g.fill(); }
+    // 食べたものが体を通る
+    if (p.eat > 0.08) { g.fillStyle = c.gold; g.globalAlpha = al * p.eat; g.beginPath(); for (let j = 0; j < 3; j++) { const u = o.still ? (j + 1) / 4 : (t * 0.6 + j / 3) % 1, [qx, qy] = at(u * 0.5, 0.18 * sin(u * 7)), r = max(0.8, s * 0.06 * (1 - u * 0.5)); g.moveTo(qx + r, qy); g.arc(qx, qy, r, 0, TAU); } g.fill(); }
+    // 核と、それを包む殻
+    const core = split > 0.35 ? [0.52 - 0.21 * split, 0.52 + 0.17 * split] : [0.5], layers = clamp(round((w + 1) * 1.45), 0, 6), nr = s * (o.lens ? 0.25 : 0.135) * (1 + 0.05 * sin(p.ph * 0.6)); let shellAt = [0, 0];
+    core.forEach((u, ci) => { const [cx, cy] = at(u, 0), j = min(K - 1, round(u * (K - 1))), back = atan2(NX[j], -NY[j]), L = ci ? layers >> 1 : layers;
+      for (let i = L; i >= 1; i--) { const r = nr * 1.15 + s * 0.052 * i, h = 1 + 0.17 * i; g.globalAlpha = al * 0.3; g.fillStyle = c.light; g.beginPath(); g.arc(cx, cy, r, back - h, back + h); g.arc(cx + cos(back) * r * 0.16, cy + sin(back) * r * 0.16, r * 0.82, back + h * 0.96, back - h * 0.96, true); g.closePath(); g.fill(); g.globalAlpha = al * 0.9; g.strokeStyle = i % 2 ? c.light : c.tip; g.lineWidth = max(0.5, s * 0.022); g.beginPath(); g.arc(cx, cy, r, back - h, back + h); g.stroke(); }
+      if (fine && L > 1) { g.globalAlpha = al * 0.5; g.lineWidth = s * 0.016; g.strokeStyle = c.light; g.beginPath(); const r1 = nr * 1.2, r2 = nr * 1.15 + s * 0.052 * L; for (let i = -3; i <= 3; i++) { const q = back + i * 0.3 * (1 + L * 0.06); g.moveTo(cx + cos(q) * r1, cy + sin(q) * r1); g.quadraticCurveTo(cx + cos(q + 0.12) * (r1 + r2) / 2, cy + sin(q + 0.12) * (r1 + r2) / 2, cx + cos(q) * r2, cy + sin(q) * r2); } g.stroke(); }
+      if (!ci) { const r = nr * 1.15 + s * 0.052 * max(1, L); shellAt = [cx + cos(back) * r, cy + sin(back) * r]; } g.globalAlpha = al * 0.35; g.fillStyle = c.tip; g.beginPath(); g.arc(cx, cy, nr * 1.45, 0, TAU); g.fill(); g.globalAlpha = al * (layers ? 1 : 0.72 + 0.28 * sin(p.ph * 1.9)); g.fillStyle = o.print ? c.light : '#fffdf4'; g.beginPath(); g.arc(cx, cy, nr, 0, TAU); g.fill();
+      if (o.lens && !ci) { g.save(); g.globalAlpha = 1; g.beginPath(); g.arc(cx, cy, nr, 0, TAU); g.clip(); g.translate(cx, cy); g.rotate(-ang); o.lens(g, nr); g.restore(); g.globalAlpha = al * 0.9; g.strokeStyle = c.light; g.lineWidth = s * 0.02; g.beginPath(); g.arc(cx, cy, nr, 0, TAU); g.stroke(); } });
+    const eye = eyes(g, s, a, p, c, al, lod, ang, t, o); if (p.hurt > 0.05) { g.globalAlpha = al * p.hurt * 0.7; g.fillStyle = '#fff'; hull(g, 1.02, soft, p.ph); g.fill(); }
+    const mid = at(0.3, -1), C = cos(ang), S = sin(ang), out = q => [x + q[0] * C - q[1] * S, y + q[0] * S + q[1] * C]; g.restore(); g.globalAlpha = A0; return { eye: out(eye), shell: out(shellAt), arm: out(reach), body: out(mid) };
+  }
+  /** 斑点。落ち着いていれば小さく、怯えると広がって体を暗くする。食べている間は波が走る */
+  function spots(g, s, a, p, c, al, fam, fine) {
+    if (fam === 2) { g.strokeStyle = c.dark; g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const u = 0.17 + i * 0.09, wave = 0.5 + 0.5 * sin(p.ph * 0.9 - u * 9), [x1, y1] = at(u, -0.86), [x2, y2] = at(u + 0.025, 0), [x3, y3] = at(u, 0.86); g.globalAlpha = al * (0.38 + 0.4 * p.fear); g.lineWidth = s * (0.018 + 0.012 * wave) * (1 + 2.2 * p.fear + 0.8 * p.eat * wave); g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo(x2, y2, x3, y3); g.stroke(); } return; }
+    if (fam === 1 && fine) { g.strokeStyle = c.tip; g.globalAlpha = al * 0.42; g.lineWidth = s * 0.016 * (1 + 2 * p.fear); g.beginPath(); for (const sd of [-0.62, -0.32, 0.32, 0.62]) for (let i = 0; i <= 8; i++) { const [x, y] = at(0.16 + i * 0.095, sd * (1 + 0.12 * sin(i * 2.2 + p.ph * 0.5))); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+    const seed = floor(a.pat * 40), n = fam === 3 ? 13 : !fine ? 9 : s > 30 ? 30 : 15, big = fam === 3 ? 2 : 1, L = [[], []]; for (let i = 0; i < n; i++) { const u = 0.1 + 0.82 * rnd(seed + i * 1.7), sd = (rnd(seed + i * 3.1 + 9) - 0.5) * 1.55, wave = 0.5 + 0.5 * sin(p.ph * 0.9 - u * 9), r = s * big * (0.018 + 0.03 * rnd(i + seed)) * (1 + 1.9 * p.fear + 0.9 * p.eat * wave + 0.35 * wave); L[i % 3 ? 0 : 1].push([...at(u, sd), r]); }
+    L.forEach((q, i) => { g.globalAlpha = al * (i ? 0.75 : 0.5 + 0.4 * p.fear); g.fillStyle = i ? c.tip : c.dark; g.beginPath(); for (const [x, y, r] of q) { g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); } g.fill(); if (big > 1) { g.fillStyle = i ? c.accent : c.base; g.beginPath(); for (const [x, y, r] of q) { g.moveTo(x + r * 0.5, y); g.arc(x, y, r * 0.5, 0, TAU); } g.fill(); } });
+  }
+  function eyes(g, s, a, p, c, al, lod, ang, t, o) {
+    const z = a.x[0], r = s * clamp(0.066 + (z + 3) * 0.025, 0.06, 0.22), stalk = s * max(0, z - 0.7) * 0.085, bl = !o.still && (t * 0.21 + rnd((a.id || 1) + 7)) % 1 < 0.03 ? 1 : 0, lid = max(bl, p.curl * 0.72, p.E < 0.15 ? 0.45 : 0), hd = atan2(-NX[0], NY[0]), look = p.look - ang; let first = null;
+    for (const d of [-1, 1]) { const [bx, by] = at(0.09, d * 0.86), ex = bx + NX[0] * d * stalk, ey = by + NY[0] * d * stalk; if (!first) first = [ex, ey]; if (stalk > s * 0.03) { g.globalAlpha = al; g.strokeStyle = c.base; g.lineWidth = r * 0.85; g.lineCap = 'round'; g.beginPath(); g.moveTo(bx - NX[0] * d * s * 0.06, by - NY[0] * d * s * 0.06); g.lineTo(ex, ey); g.stroke(); }
+      const ry = r * (1 - lid * 0.9); g.globalAlpha = al; g.fillStyle = c.light; g.beginPath(); g.ellipse(ex, ey, r * 1.12, max(0.4, ry * 1.12), hd, 0, TAU); g.fill(); if (lid > 0.9) continue; if (lod) { g.fillStyle = c.accent; g.beginPath(); g.ellipse(ex, ey, r * 0.94, ry * 0.94, hd, 0, TAU); g.fill(); }
+      const wide = 0.5 + 0.2 * p.gaze + 0.16 * p.fear, lx = ex + cos(look) * r * 0.24 * p.gaze, ly = ey + sin(look) * r * 0.24 * p.gaze; g.fillStyle = c.dark; g.beginPath(); if (lod) g.ellipse(lx, ly, r * wide, min(ry, r * wide) * 0.72, hd, 0, TAU); else g.arc(lx, ly, r * 0.68, 0, TAU); g.fill(); if (lod) { g.fillStyle = '#fff'; g.beginPath(); g.arc(ex + r * 0.3 * cos(-ang - 0.9), ey + r * 0.3 * sin(-ang - 0.9), r * 0.2, 0, TAU); g.fill(); } }
+    return first;
+  }
+
+  /** こだま: 眼も核もない、鳴る鐘。縮むたびに響く。前の毛=藻に向かう距離、縁の毛=影から逃げる距離、膜の厚み=洞にとどまる、長さ=直進しやすさ */
+  function echo(g, s, a, p, c, A0, t, o) {
+    const [f, h, hide, st] = a.x, b = o.still ? 0.2 : sin(p.ph * 1.5), sq = b > 0 ? b * b : 0, r = s * (0.62 - 0.12 * sq) * (0.78 + 0.32 * p.E), L = s * (0.6 + 0.42 * st) * (1 + 0.12 * sq), rim = -s * 0.36, al = A0 * (1 - 0.4 * step(0.3, 0.08, p.E)), lod = s >= 13, n = lod ? 14 : 8; g.lineCap = 'round'; g.lineJoin = 'round';
+    // 縁からたなびく毛と、中央の口腕
+    g.strokeStyle = c.light; g.globalAlpha = al * 0.62; g.lineWidth = max(0.5, s * 0.022); g.beginPath(); for (let i = 0; i < n; i++) { const u = i / (n - 1) * 2 - 1, l = s * (0.25 + 0.95 * h) * (0.75 + 0.4 * rnd(i)); let x = rim, y = r * u * 0.96, th = PI + u * -0.35; g.moveTo(x, y); for (let j = 0; j < 4; j++) { x += cos(th) * l / 4; y += sin(th) * l / 4; th += 0.34 * sin(p.ph * 1.1 - j * 1.1 + i * 0.7) * (o.still ? 0.4 : 1); g.lineTo(x, y); } } g.stroke();
+    if (lod) { g.strokeStyle = c.accent; g.globalAlpha = al * 0.55; for (const d of [-1, 0, 1]) for (const w of [0.09, 0.04]) { g.lineWidth = s * w; g.beginPath(); let x = -s * 0.05, y = d * r * 0.2; g.moveTo(x, y); for (let j = 1; j <= 5; j++) { x -= s * 0.17; y += s * 0.075 * sin(p.ph * 1.1 - j * 1.3 + d * 2); g.lineTo(x, y); } g.stroke(); } }
+    // 前の毛
+    g.strokeStyle = c.light; g.globalAlpha = al * 0.7; g.lineWidth = max(0.5, s * 0.024); g.beginPath(); for (let i = -2; i <= 2; i++) { const l = s * (0.06 + 0.62 * f), w = 0.12 * sin(p.ph + i * 2); g.moveTo(L * (0.96 - 0.05 * i * i), i * r * 0.17); g.quadraticCurveTo(L + l * 0.5, i * (r * 0.17 + l * 0.12), L + l * cos(i * 0.3 + w), i * r * 0.17 + l * sin(i * 0.3 + w)); } g.stroke();
+    // 傘
+    const bell = k => { g.beginPath(); g.moveTo(rim, -r * k); g.bezierCurveTo(-s * 0.02, -r * 1.3 * k, L * 0.98 * k, -r * 0.94 * k, L * k, 0); g.bezierCurveTo(L * 0.98 * k, r * 0.94 * k, -s * 0.02, r * 1.3 * k, rim, r * k); const m = 6; for (let i = 0; i < m; i++) { const y0 = r * k * (1 - 2 * i / m), y1 = r * k * (1 - 2 * (i + 1) / m); g.quadraticCurveTo(rim - s * (0.1 + 0.05 * sin(p.ph + i)), (y0 + y1) / 2, rim, y1); } g.closePath(); };
+    bell(1); if (o.print) { g.fillStyle = c.base; g.globalAlpha = al * 0.5; } else { const q = g.createRadialGradient(L * 0.25, -r * 0.2, 0, 0, 0, s * 1.1); q.addColorStop(0, c.light); q.addColorStop(0.45, c.base); q.addColorStop(1, c.deep); g.fillStyle = q; g.globalAlpha = al * 0.5; } g.fill(); g.globalAlpha = al * 0.75; g.strokeStyle = c.light; g.lineWidth = max(0.7, s * (0.02 + 0.075 * hide)); g.stroke();
+    if (lod) { g.globalAlpha = al * 0.32; g.strokeStyle = c.light; g.lineWidth = s * 0.018; g.beginPath(); for (const q of [-0.7, -0.42, -0.14, 0.14, 0.42, 0.7]) { g.moveTo(rim, r * q); g.bezierCurveTo(0, r * q * 1.3, L * 0.7, r * q * 1.05, L * 0.95, r * q * 0.2); } g.stroke(); }
+    // 四つ葉の内臓。食べると金色になる
+    const cx = s * 0.1, k = s * 0.13; g.lineWidth = max(0.8, s * 0.05); g.strokeStyle = p.eat > 0.3 ? c.gold : c.light; g.globalAlpha = al * (0.65 + 0.35 * sq); for (let i = 0; i < 4; i++) { const q = i * PI / 2 + PI / 4; g.beginPath(); g.arc(cx + cos(q) * k, sin(q) * k, k * 0.62, q - 2.1, q + 2.1); g.stroke(); }
+    if (!o.still && s > 7) { const q = (p.ph * 1.5 / TAU) % 1; g.strokeStyle = c.accent; g.lineWidth = max(0.5, s * 0.03 * (1 - q)); g.globalAlpha = al * 0.4 * (1 - q); g.beginPath(); g.arc(0, 0, s * (0.7 + q * 0.7), -0.9, 0.9); g.stroke(); }
+    if (p.hurt > 0.05) { g.globalAlpha = al * p.hurt * 0.7; g.fillStyle = '#fff'; bell(1); g.fill(); } return {};
+  }
+
+  // ---- 海にいるほかのもの ----
+  /** 影: 触れたものをかじる、形の定まらない口。7マスを覆う */
+  function shade(g, x, y, u, s, t, print) {
+    const n = 34, xs = [], ys = [], w = t * 0.8; g.lineCap = 'round'; g.strokeStyle = 'rgba(120,16,28,.75)'; g.lineWidth = max(0.7, u * 0.05); g.beginPath(); for (let i = 0; i < 18; i++) { const a = i / 18 * TAU + 0.16 * sin(w + i * 2 + s.id), l = u * (1.5 + 0.34 * rnd(i + s.id % 97) + 0.12 * sin(w * 1.7 + i)); g.moveTo(x + cos(a) * u * 1.1, y + sin(a) * u * 1.1); g.quadraticCurveTo(x + cos(a + 0.12) * l * 0.92, y + sin(a + 0.12) * l * 0.92, x + cos(a + 0.34 * sin(w + i)) * l, y + sin(a + 0.34 * sin(w + i)) * l); } g.stroke();
+    for (let i = 0; i < n; i++) { const a = i / n * TAU, r = u * (1.27 + 0.14 * sin(a * 3 + s.id + w) + 0.07 * sin(a * 8 - w * 1.6 + s.id)); xs.push(x + cos(a) * r); ys.push(y + sin(a) * r); } loop(g, xs, ys, n); g.fillStyle = 'rgba(9,2,8,.94)'; g.fill(); g.strokeStyle = 'rgba(236,72,58,.85)'; g.lineWidth = max(1, u * 0.06); g.stroke();
+    g.strokeStyle = 'rgba(236,88,70,.5)'; g.lineWidth = max(0.5, u * 0.035); g.beginPath(); const m = 16, open = 0.34 + 0.1 * sin(w * 1.3 + s.id); for (let i = 0; i < m; i++) { const a = i / m * TAU + 0.2 * sin(w * 0.5), q = u * (0.86 + 0.06 * sin(i * 3)); g.moveTo(x + cos(a - 0.09) * q, y + sin(a - 0.09) * q); g.lineTo(x + cos(a) * u * open, y + sin(a) * u * open); g.lineTo(x + cos(a + 0.09) * q, y + sin(a + 0.09) * q); } g.stroke();
+  }
+  /** 光藻: 根もとから枝分かれして揺れる、光る房 */
+  function alga(g, x, y, u, v, c) {
+    const n = 5 + v % 3; g.lineCap = 'round'; for (let i = 0; i < n; i++) { const d = (i / (n - 1) - 0.5) * 1.9 + 0.3 * (rnd(v * 7 + i) - 0.5), l = u * (0.62 + 0.34 * rnd(v * 3 + i * 5)) * (1 - 0.3 * abs(d)); let px = x, py = y + u * 0.42, th = -PI / 2 + d * 0.5; const S = 6, P = [[px, py]]; for (let k = 0; k < S; k++) { px += cos(th) * l / S; py += sin(th) * l / S; th += d * 0.13 + 0.2 * sin(k * 1.4 + i + v); P.push([px, py]); }
+      g.strokeStyle = c.stem; g.lineWidth = max(0.7, u * 0.05); g.beginPath(); g.moveTo(...P[0]); for (const q of P) g.lineTo(...q); g.stroke(); for (let k = 2; k <= S; k++) { const e = k === S, r = u * (e ? 0.075 : 0.045), sd = k % 2 ? 1 : -1, [qx, qy] = P[k], bx = qx + (e ? 0 : sd * u * 0.07), by = qy - (e ? 0 : u * 0.03); g.fillStyle = e ? c.tip : c.leaf; g.beginPath(); g.arc(bx, by, r, 0, TAU); g.fill(); } }
+  }
+  /** 青写真に写った海藻の枝。飾りに使う */
+  function frond(g, x, y, l, th, d, seed) { if (d < 0 || l < 2) return; const S = 9, bend = (rnd(seed) - 0.5) * 0.16; g.lineWidth = max(0.5, l * 0.014 * (d + 1)); g.beginPath(); g.moveTo(x, y); const P = []; for (let i = 0; i < S; i++) { x += cos(th) * l / S; y += sin(th) * l / S; th += bend + (rnd(seed + i) - 0.5) * 0.12; g.lineTo(x, y); P.push([x, y, th]); } g.stroke(); for (let i = 1; i < S; i++) for (const sd of [-1, 1]) if (rnd(seed * 3 + i * 5 + sd) > 0.18) frond(g, P[i][0], P[i][1], l * (0.4 - 0.022 * i) * (0.7 + 0.5 * rnd(seed + i * 7 + sd)), P[i][2] + sd * (0.55 + 0.3 * rnd(seed + i + sd)), d - 1, seed * 1.3 + i * 11 + sd * 3); }
+
+  Object.assign(U, { creature, pose, mood, dread, shade, alga, frond, colorOf, ANG, paint: { lerp, clamp, step, rnd, turn } });
+})(globalThis.Utsushi || (globalThis.Utsushi = {}));
+
+// 二つの海の絵。左=ほんとうの海(夜の海をのぞく窓)、右=信じている海(青写真)
+// 青写真は、光の当たった所だけが青く焼き付く印画紙。見た場所は青く、知らない場所は白い紙のまま、忘れると白へ戻る
+(function (U) {
+  'use strict';
+  const { NP, HORIZON: T, POLICIES, logit, creature, pose, shade, alga, colorOf, ANG } = U, { lerp, clamp, rnd } = U.paint, S3 = Math.sqrt(3), TAU = Math.PI * 2, { sin, cos, max, min, round, floor, abs } = Math;
+  const C = { sea: '#0b0c20', food: '255,196,64', danger: '240,82,62', paper: [223, 233, 242], blue: [19, 66, 122], ink: '8,30,66' };
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = max(1, Math.ceil(w)); c.height = max(1, Math.ceil(h)); return c; };
+  const hex = (g, x, y, s) => { g.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; g.lineTo(x + cos(a) * s, y + sin(a) * s); } g.closePath(); };
+  const glow = (g, x, y, r, c, a) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(0.4, `rgba(${c},${a * 0.32})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
+  const AMBER = { stem: 'rgba(206,132,34,.85)', leaf: 'rgb(248,186,72)', tip: 'rgb(255,240,196)' };
+
+  class Sea {
+    constructor(canvas, print) { this.cv = canvas; this.g = canvas.getContext('2d'); this.print = !!print; this.zoom = 1; this.cx = 0; this.cy = 0; this.key = ''; this.fx = []; this.stamps = new WeakMap(); }
+    size(W, H) {
+      const r = min(2, window.devicePixelRatio || 1), w = round(this.cv.clientWidth * r); if (!w) return false;
+      const h = round(w * (H * 1.5) / (W * S3)); if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; }
+      this.W = W; this.H = H; this.w = w; this.h = h; this.cw = w / W; this.s = this.cw / S3; const k = [w, h, this.zoom].join(); if (k !== this.key) { this.key = k; this.sprites(); } return true;
+    }
+    X(c) { const y = (c / this.W) | 0; return ((c % this.W) + 0.5 + (y & 1) * 0.5) * this.cw; }
+    Y(c) { return (((c / this.W) | 0) * 1.5 + 1) * this.s; }
+    look(x, y, zoom) { this.zoom = zoom; if (zoom === 1) { this.cx = this.w / 2; this.cy = this.h / 2; } else { this.cx = x; this.cy = y; } }
+    /** 海は端がつながっているので、必要なら反対側にも描く */
+    at(x, y, m, fn) {
+      const z = this.zoom, w = this.w, h = this.h; let X = x - this.cx, Y = y - this.cy; X = (X - w * round(X / w)) * z + w / 2; Y = (Y - h * round(Y / h)) * z + h / 2;
+      const pw = w * z, ph = h * z;
+      for (const ox of X - pw > -m ? [0, -pw] : X + pw < w + m ? [0, pw] : [0]) for (const oy of Y - ph > -m ? [0, -ph] : Y + ph < h + m ? [0, ph] : [0]) { const a = X + ox, b = Y + oy; if (a > -m && a < w + m && b > -m && b < h + m) fn(a, b); }
+    }
+    pick(px, py) { // 画面の位置 → マス
+      const r = this.w / this.cv.clientWidth, x = (px * r - this.w / 2) / this.zoom + this.cx, y = (py * r - this.h / 2) / this.zoom + this.cy; let best = 0, bd = 1e9; const row0 = round((y / this.s - 1) / 1.5);
+      for (let q = row0 - 1; q <= row0 + 1; q++) { const R = ((q % this.H) + this.H) % this.H, col = round(x / this.cw - 0.5 - (R & 1) * 0.5), px2 = (col + 0.5 + (R & 1) * 0.5) * this.cw, py2 = (q * 1.5 + 1) * this.s, d = (px2 - x) ** 2 + (py2 - y) ** 2; if (d < bd) { bd = d; best = R * this.W + ((col % this.W) + this.W) % this.W; } } return best;
+    }
+
+    // ---- 下ごしらえ ----
+    sprites() {
+      const u = this.cw * this.zoom; this.u = u; this.holes = new Map(); this.halo = new Map(); if (this.print) return this.press(u);
+      this.algae = [0, 1, 2, 3, 4, 5].map(v => { const c = mk(u * 3.6, u * 3.6), g = c.getContext('2d'), m = c.width / 2; glow(g, m, m, u * 1.5, C.food, 0.26); alga(g, m, m + u * 0.1, u * 1.02, v, AMBER); return c; });
+      const bg = this.bg = mk(this.w, this.h), g = bg.getContext('2d'), w = bg.width, h = bg.height; g.fillStyle = C.sea; g.fillRect(0, 0, w, h); const hue = ['44,36,112', '4,4,12', '18,44,108', '76,30,88', '4,4,12'];
+      for (let i = 0; i < 64; i++) { const x = rnd(i) * w, y = rnd(i + 90) * h, r = this.cw * (4 + 10 * rnd(i + 300)); for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) if (x + ox > -r && x + ox < w + r && y + oy > -r && y + oy < h + r) glow(g, x + ox, y + oy, r, hue[i % 5], i % 5 === 1 || i % 5 === 4 ? 0.5 : 0.34); }
+      const q = mk(w / 8, h / 8), k = q.getContext('2d'); k.imageSmoothingQuality = 'high'; k.drawImage(bg, 0, 0, q.width, q.height); g.imageSmoothingQuality = 'high'; g.drawImage(q, 0, 0, w, h); // 濃淡に入る網目を、縮めて均す
+    }
+    /** 青写真の版: 手で染めた黄(藻)と朱(危険)の印、紙の目、刷毛の縁 */
+    press(u) {
+      const stamp = fn => { const c = mk(u * 1.5, u * 1.5), g = c.getContext('2d'); fn(g, c.width / 2); return c; };
+      this.fTile = stamp((g, m) => { const blob = (k, f) => { g.fillStyle = f; g.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU, r = u * k * (0.86 + 0.14 * cos(a * 6)); g.lineTo(m + cos(a) * r, m + sin(a) * r); } g.fill(); }; blob(0.54, `rgba(${C.ink},.55)`); blob(0.46, `rgb(${C.food})`); g.fillStyle = 'rgba(255,248,214,.95)'; g.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, x = m + cos(a) * u * 0.25, y = m + sin(a) * u * 0.25; g.moveTo(x, y); g.arc(x, y, u * 0.065, 0, TAU); } g.moveTo(m, m); g.arc(m, m, u * 0.08, 0, TAU); g.fill(); });
+      this.dTile = stamp((g, m) => { const star = (a0, b0, f) => { g.fillStyle = f; g.beginPath(); for (let i = 0; i < 18; i++) { const a = i / 18 * TAU, r = u * (i % 2 ? b0 : a0); g.lineTo(m + cos(a) * r, m + sin(a) * r); } g.closePath(); g.fill(); }; star(0.66, 0.44, `rgba(${C.ink},.5)`); star(0.58, 0.36, `rgb(${C.danger})`); g.strokeStyle = 'rgba(52,6,16,.95)'; g.lineWidth = max(1.2, u * 0.1); g.lineCap = 'round'; const r = u * 0.15; g.beginPath(); g.moveTo(m - r, m - r); g.lineTo(m + r, m + r); g.moveTo(m + r, m - r); g.lineTo(m - r, m + r); g.stroke(); });
+      if (this.matte && this.matte.width === this.w && this.matte.height === this.h) return;
+      const M = this.matte = mk(this.w, this.h), g = M.getContext('2d'), w = M.width, h = M.height, q = w / 640, page = getComputedStyle(document.documentElement).getPropertyValue('--page').trim() || '#eef2f6';
+      for (let i = 0; i < w * h / 260; i++) { g.fillStyle = rnd(i) > 0.5 ? 'rgba(255,255,255,.10)' : 'rgba(6,24,58,.10)'; g.fillRect(rnd(i + 0.3) * w, rnd(i + 0.7) * h, q * (1 + 2.6 * rnd(i * 2)), q); }
+      g.fillStyle = page; const edge = (n, len, fn) => { for (let i = 0; i < n; i++) fn(i, len * (0.12 + 0.88 * rnd(i * 1.3 + len) ** 2.2) + len * 0.32 * (0.5 + 0.5 * sin(i * 0.31))); }; const t = 2.2 * q, ny = Math.ceil(h / t), nx = Math.ceil(w / (t * 3)); edge(ny, 11 * q, (i, l) => g.fillRect(0, i * t, l, t + 0.5)); edge(ny, 13 * q, (i, l) => g.fillRect(w - l, i * t, l, t + 0.5)); edge(nx, 4.5 * q, (i, l) => g.fillRect(i * t * 3, 0, t * 3 + 0.5, l)); edge(nx, 5 * q, (i, l) => g.fillRect(i * t * 3, h - l, t * 3 + 0.5, l));
+    }
+    tile(img, alpha) { const g = this.g, z = this.zoom, W = this.w * z, H = this.h * z; let x0 = this.w / 2 - this.cx * z, y0 = this.h / 2 - this.cy * z; g.globalAlpha = alpha == null ? 1 : alpha; x0 = ((x0 % W) + W) % W - W; y0 = ((y0 % H) + H) % H - H; for (let x = x0; x < this.w; x += W) for (let y = y0; y < this.h; y += H) g.drawImage(img, x, y, W + 1, H + 1); g.globalAlpha = 1; }
+    blank() { const g = this.g; g.fillStyle = `rgb(${C.paper})`; g.fillRect(0, 0, this.w, this.h); this.finish(); }
+    finish() { this.g.globalAlpha = 1; this.g.drawImage(this.matte, 0, 0); }
+    /** 印画紙を感光させる。known[c]: 0=知らない(紙の白) 〜 1=よく知っている(青) */
+    expose(known) {
+      const W = this.W, H = this.H, w = 2 * W + 4, h = H + 2; if (!this.neg || this.neg.width !== w) { this.neg = mk(w, h); this.soft = mk(w * 5, h * 5); this.px = this.neg.getContext('2d').createImageData(w, h); } const D = this.px.data, A = C.paper, B = C.blue;
+      for (let y = 0; y < h; y++) { const r = (y - 1 + H) % H; for (let x = 0; x < w; x++) { const c = r * W + (((x - 2 - (r & 1)) >> 1) + W) % W, k = known(c), i = (y * w + x) * 4; D[i] = A[0] + (B[0] - A[0]) * k; D[i + 1] = A[1] + (B[1] - A[1]) * k; D[i + 2] = A[2] + (B[2] - A[2]) * k; D[i + 3] = 255; } }
+      this.neg.getContext('2d').putImageData(this.px, 0, 0); if (!this.pos0 || this.pos0.width !== this.w || this.pos0.height !== this.h) this.pos0 = mk(this.w, this.h); const g = this.pos0.getContext('2d'); const q = this.soft.getContext('2d'); q.drawImage(this.neg, 0, 0, w * 5, h * 5); g.imageSmoothingQuality = 'high'; g.drawImage(this.soft, -this.cw, -1.25 * this.s, w * this.cw / 2, h * 1.5 * this.s); this.tile(this.pos0);
+    }
+    hole(c) { // 洞。地層のように重なる岩の縁と、中の暗がり
+      let e = this.holes.get(c); if (e) return e; const u = this.u, P = this.print; e = mk(u * 4.2, u * 4.2); const g = e.getContext('2d'), m = e.width / 2, ring = (k, n) => { g.beginPath(); for (let i = 0; i <= 48; i++) { const a = i / 48 * TAU, r = u * k * (1 + 0.055 * sin(a * 5 + c + n * 0.35) + 0.035 * sin(a * 11 + c * 2 - n * 0.5)); g.lineTo(m + cos(a) * r, m + sin(a) * r); } g.closePath(); };
+      if (P) { ring(1.62, 0); g.fillStyle = 'rgb(7,27,58)'; g.fill(); g.lineWidth = max(0.7, u * 0.035); for (let i = 0; i < 5; i++) { ring(1.62 - i * 0.2, i); g.strokeStyle = `rgba(206,226,244,${0.62 - i * 0.1})`; g.stroke(); } }
+      else { ['#3a3566', '#2a2650', '#1b1839', '#100e25', '#07060f'].forEach((f, i) => { ring(1.68 - i * 0.13, i); g.fillStyle = f; g.fill(); g.strokeStyle = `rgba(150,146,214,${0.5 - i * 0.09})`; g.lineWidth = max(0.6, u * 0.03); g.stroke(); }); g.fillStyle = 'rgba(178,172,232,.5)'; for (let i = 0; i < 9; i++) { const a = rnd(c + i) * TAU, r = u * (1.48 + 0.12 * rnd(c + i * 3)); g.beginPath(); g.arc(m + cos(a) * r, m + sin(a) * r, u * (0.03 + 0.035 * rnd(i + c * 2)), 0, TAU); g.fill(); } }
+      this.holes.set(c, e); return e;
+    }
+    caves(W) { for (const c of W.shelterCenters) this.at(this.X(c), this.Y(c), this.u * 2.2, (x, y) => { const e = this.hole(c); this.g.drawImage(e, x - e.width / 2, y - e.height / 2); }); }
+    /** 個体の画面上の位置(刻と刻のあいだを補間) */
+    pos(a, f) { const x = this.X(a.pos) + (rnd(a.id) - 0.5) * this.cw * 0.5, y = this.Y(a.pos) + (rnd(a.id + 0.5) - 0.5) * this.cw * 0.5; // 同じマスの個体が重ならないよう少しずらす
+      if (a.act > 5 || f >= 1 || a.prev === a.pos) return [x, y]; const b = 1 - f, t = ANG[a.act]; return [x - cos(t) * this.cw * b, y - sin(t) * this.cw * b]; }
+
+    // ---- ほんとうの海 ----
+    /** 一度きりの出来事: ink=墨 / fade=死んで散る / bud=生まれる */
+    burst(type, cell, color) { if (this.fx.length < 80) this.fx.push({ type, cell, color, seed: rnd(cell + this.fx.length) * 99, t0: null }); }
+    effects(t, under) {
+      const g = this.g, u = this.u; this.fx = this.fx.filter(e => e.t0 == null || t - e.t0 < 2.6);
+      for (const e of this.fx) { if (e.t0 == null) e.t0 = t; if ((e.type === 'ink') !== under) continue; const q = (t - e.t0) / 2.6, A = 1 - q; this.at(this.X(e.cell), this.Y(e.cell), u * 3, (x, y) => {
+        if (e.type === 'ink') { for (let i = 0; i < 9; i++) { const a = e.seed + i * 2.4, r = u * (0.2 + 1.15 * q ** 0.5 * rnd(i + e.seed)); g.globalAlpha = A * 0.42; g.fillStyle = i % 2 ? 'rgb(120,96,190)' : 'rgb(44,30,92)'; g.beginPath(); g.arc(x + cos(a) * r, y + sin(a) * r, u * (0.14 + 0.36 * q), 0, TAU); g.fill(); } }
+        else if (e.type === 'fade') { g.fillStyle = e.color; for (let i = 0; i < 13; i++) { const a = e.seed + i * 2.4, r = u * (0.12 + 0.75 * q * rnd(i + e.seed)); g.globalAlpha = A * 0.9; g.beginPath(); g.arc(x + cos(a) * r, y + sin(a) * r + q * q * u * 0.9, max(0.8, u * 0.065 * (1 - q * 0.6)), 0, TAU); g.fill(); } }
+        else { g.strokeStyle = e.color; g.lineWidth = max(1, u * 0.05); g.globalAlpha = A * 0.8; g.beginPath(); g.arc(x, y, u * (0.4 + q * 1.1), 0, TAU); g.stroke(); } }); }
+      g.globalAlpha = 1;
+    }
+    lamp(a) { const k = a.kind ? 'k' : round(a.hue * 24); let e = this.halo.get(k); if (!e) { const c = a.kind ? '226,214,190' : colorOf(a.hue).slice(4, -1); e = mk(this.u * 3.2, this.u * 3.2); const g = e.getContext('2d'), m = e.width / 2; glow(g, m, m, m * 0.92, '8,6,26', 0.95); glow(g, m, m, m, c, 0.42); this.halo.set(k, e); } return e; }
+    /** 選んでいない個体の絵。1匹ごとに数コマおきに描き直し、あいだは同じ絵を動かして回す */
+    stamp(a, p, o, R) {
+      const k = Math.ceil(R * 7); let e = this.stamps.get(a); if (!e || e.cv.width !== k) this.stamps.set(a, e = { cv: mk(k, k), at: -9 }); if (o.time - e.at > (R < 13 ? 0.075 : 0.05) + 0.03 * rnd(a.id) || o.time < e.at) { e.at = o.time; const g = e.cv.getContext('2d'); g.clearRect(0, 0, k, k); creature(g, k / 2, k / 2, R, 0, a, o.time, { pose: { ...p, look: p.look - p.ang, ang: 0 }, still: o.still, plain: true }); } return e.cv;
+    }
+    being(W, a, f, o, R, own) { // 1個体。体力があるほど、体の光が強い
+      const g = this.g, u = this.u, [x, y] = this.pos(a, f); let near = false; const m = max(u * 1.2, R * 3.3); this.at(x, y, m, () => { near = true; }); if (!near) return; const p = pose(W, a, o), dim = W.grid.shelter[a.pos] ? 0.72 : 1; if (p.bit) { p.bit = false; if (!o.fast && !o.still) this.burst('ink', a.pos); }
+      this.at(x, y, m, (X, Y) => { const e = this.lamp(a); g.globalAlpha = (0.35 + 0.6 * clamp(p.E, 0, 1)) * (dim < 1 ? 0.22 : 1); g.drawImage(e, X - e.width / 2, Y - e.height / 2); g.globalAlpha = dim; if (!own) { const m = this.stamp(a, p, o, R), k = m.width; g.translate(X, Y); g.rotate(p.ang); g.drawImage(m, -k / 2, -k / 2); g.rotate(-p.ang); g.translate(-X, -Y); } else creature(g, X, Y, R, p.ang, a, o.time, { pose: p, still: o.still }); g.globalAlpha = 1; });
+    }
+    real(W, sel, o) {
+      const g = this.g, u = this.u, f = o.frac, t = o.time, still = o.still; this.tile(this.bg);
+      if (!still) for (let i = 0; i < 90; i++) { g.fillStyle = i % 4 ? 'rgba(190,196,255,.28)' : 'rgba(255,226,170,.5)'; this.at((rnd(i) * this.w + t * this.cw * 0.14 * (rnd(i + 5) - 0.3)) % this.w, (rnd(i + 40) * this.h + sin(t * 0.3 + i) * this.cw * 0.6 + this.h) % this.h, 2, (x, y) => { const r = max(1, u * 0.03 * (1 + rnd(i))); g.fillRect(x, y, r, r); }); }
+      for (let c = 0; c < W.N; c++) if (W.food[c]) this.at(this.X(c), this.Y(c), u * 1.9, (x, y) => { const m = this.algae[(c * 5) % 6]; g.save(); g.translate(x, y + u * 0.5); if (!still) g.transform(1, 0, 0.13 * sin(t * 1.1 + c * 0.9), 1, 0, 0); g.drawImage(m, -m.width / 2, -m.height / 2 - u * 0.5); g.restore(); });
+      this.caves(W); this.effects(t, true);
+      for (const s of W.shadows) { let x0 = this.X(s.c), y0 = this.Y(s.c); if (f < 1 && s.prev !== s.c) { let dx = this.X(s.prev) - x0, dy = this.Y(s.prev) - y0; dx -= this.w * round(dx / this.w); dy -= this.h * round(dy / this.h); x0 += dx * (1 - f); y0 += dy * (1 - f); }
+        this.at(x0, y0, u * 3, (x, y) => { glow(g, x, y, u * 2.8, '196,34,40', 0.36); shade(g, x, y, u, s, still ? 0 : t); }); }
+      const R = clamp(u * 0.5, 5.5, 40); for (const a of W.agents) if (a !== sel) this.being(W, a, f, o, R);
+      if (sel) this.self(W, sel, f, o, R); this.effects(t, false);
+    }
+    /** 選んだ個体。寄っているときは、見える範囲(半径4マス)も示す */
+    self(W, a, f, o, R) {
+      const g = this.g, u = this.u, [x, y] = this.pos(a, f), P = this.print, near = this.zoom > 1, q = P ? pose(W, a, o) : null;
+      this.at(x, y, u * 6, (X, Y) => {
+        if (P) { glow(g, X, Y, u * 1.9, C.ink, 0.75); creature(g, X, Y, R * 1.2, q.ang, a, o.time, { pose: q, still: o.still, print: true }); }
+        g.strokeStyle = P ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.85)'; g.lineWidth = max(1.1, u * 0.045); if (near) { const r = u * 1.5; for (let i = 0; i < 4; i++) { const b = i * Math.PI / 2 + Math.PI / 4; g.beginPath(); g.arc(X, Y, r, b - 0.22, b + 0.22); g.stroke(); } if (!W.grid.shelter[a.pos]) { g.globalAlpha = 0.5; g.lineWidth = 1; g.setLineDash([2, 6]); g.beginPath(); g.arc(X, Y, u * 4.5, 0, TAU); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; } } else { g.beginPath(); g.arc(X, Y, u * 1.35, 0, TAU); g.stroke(); }
+      }); if (!P) this.being(W, a, f, o, R * 1.2, true);
+    }
+
+    // ---- 線と印。紙の白の上でも見えるよう、青写真では紺の縁をつける ----
+    ink(width, fn) { const g = this.g; if (this.print) { const s = g.strokeStyle, w = g.lineWidth, d = g.getLineDash(); g.strokeStyle = `rgba(${C.ink},.6)`; g.lineWidth = w + width; g.setLineDash([]); fn(); g.strokeStyle = s; g.lineWidth = w; g.setLineDash(d); } fn(); }
+    line(cells, style, width, dash) { // 通り道。端をまたぐところは切る
+      const g = this.g; g.strokeStyle = style; g.lineWidth = width; g.lineJoin = 'round'; g.lineCap = 'round'; g.setLineDash(dash || []); const ox = this.X(cells[0]), oy = this.Y(cells[0]); let px = 0, py = 0; const P = [[0, 0]];
+      for (let i = 1; i < cells.length; i++) { let dx = this.X(cells[i]) - this.X(cells[i - 1]), dy = this.Y(cells[i]) - this.Y(cells[i - 1]); dx -= this.w * round(dx / this.w); dy -= this.h * round(dy / this.h); px += dx; py += dy; P.push([px, py]); }
+      const draw = () => this.at(ox, oy, this.w * 0.4, (x, y) => { g.beginPath(); for (const [a, b] of P) g.lineTo(x + a * this.zoom, y + b * this.zoom); g.stroke(); }); if (dash) draw(); else this.ink(2.4, draw); g.setLineDash([]); return P.length;
+    }
+    plan(W, snap, p, style, width) { const k = (snap.pos * NP + p) * T, c = [snap.pos]; for (let i = 0; i < POLICIES[p].len; i++) c.push(W.grid.path[k + i]); if (c.length > 1) { this.line(c, style, width); this.dot(c[c.length - 1], style, width * 1.4); } }
+    dot(c, style, r) { const g = this.g; this.at(this.X(c), this.Y(c), 9, (x, y) => { g.fillStyle = style; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }); }
+    ring(c, style, k, dash) { const g = this.g, s = this.s * this.zoom; this.at(this.X(c), this.Y(c), s * 1.5, (x, y) => { g.strokeStyle = style; g.lineWidth = max(1.3, this.u * 0.06); g.setLineDash(dash ? [this.u * 0.2, this.u * 0.14] : []); this.ink(1.6, () => { hex(g, x, y, s * k); g.stroke(); }); g.setLineDash([]); }); }
+    mark(img, x, y, z) { this.g.drawImage(img, x - img.width * z / 2, y - img.height * z / 2, img.width * z, img.height * z); }
+
+    // ---- 信じている海 ----
+    /** disp は表示用になめらかにした配列 */
+    belief(W, a, disp, o) {
+      const g = this.g, u = this.u, m = a.mind, M = W.M, N = W.N, sh = W.grid.shelter, k = o.fast ? 1 : 0.22, wrong = [], lf = logit(M.pif), lh = logit((1 - m.qz) * M.pih[0] + m.qz * M.pih[1]);
+      for (let c = 0; c < N; c++) {
+        if (sh[c]) { disp.k[c] = 0.5; continue; } const f = m.f[c], h = m.danger(c), know = clamp(max(abs(fl(f) - lf), abs(fl(h) - lh)) / 2, 0, 1); disp.k[c] = lerp(disp.k[c], know, k); disp.f[c] = lerp(disp.f[c], f, k); disp.h[c] = lerp(disp.h[c], h, k);
+        if (know > 0.6) { if (f > 0.5 && !W.food[c]) wrong.push([c, 0]); else if (f < M.pif * 0.6 && W.food[c]) wrong.push([c, 1]); if (h > 0.4 && !W.dang[c]) wrong.push([c, 2]); else if (h < 0.03 && W.dang[c]) wrong.push([c, 3]); }
+      }
+      this.expose(c => disp.k[c]); this.caves(W);
+      if (o.habit) { const hb = m.habit; g.lineCap = 'round'; for (let c = 0; c < N; c++) for (let d = 0; d < 6; d++) { const n = hb[c * 7 + d]; if (n >= 3) this.at(this.X(c), this.Y(c), u, (x, y) => { g.strokeStyle = `rgba(236,196,232,${clamp(n / 14, 0.25, 0.9)})`; g.lineWidth = clamp(n / 12, 0.06, 0.18) * u; this.ink(u * 0.05, () => { g.beginPath(); g.moveTo(x, y); g.lineTo(x + cos(ANG[d]) * u, y + sin(ANG[d]) * u); g.stroke(); }); }); } }
+      for (let c = 0; c < N; c++) { if (sh[c]) continue; const F = disp.f[c], H = disp.h[c]; if (F > 0.13 || H > 0.17) this.at(this.X(c), this.Y(c), u, (x, y) => { if (F > 0.13) { g.globalAlpha = clamp(0.18 + F, 0, 1); this.mark(this.fTile, x, y, 0.36 + 0.58 * F); } if (H > 0.17) { g.globalAlpha = clamp(0.12 + H, 0, 0.96); this.mark(this.dTile, x, y, 0.36 + 0.5 * H); } }); }
+      g.globalAlpha = 1; // 思い違い: 点線の六角=あると思うが無い / 点線の丸=無いと思うが在る
+      for (const [c, w] of wrong) if (w === 0 || w === 2) this.ring(c, 'rgba(255,255,255,.98)', w ? 0.82 : 0.98, true); else this.at(this.X(c), this.Y(c), u, (x, y) => { g.strokeStyle = w === 1 ? `rgb(${C.food})` : 'rgb(255,128,108)'; g.lineWidth = max(1.3, u * 0.07); g.setLineDash([u * 0.13, u * 0.13]); g.beginPath(); g.arc(x, y, u * (w === 1 ? 0.27 : 0.39), 0, TAU); g.stroke(); g.setLineDash([]); });
+      return wrong.length;
+    }
+    /** こだまが今この瞬間に感じたもの。覚えないので、紙は毎刻まっさらに戻る */
+    signals(W, s) { const g = this.g; this.expose(c => (s.at.has(c) ? 1 : W.grid.shelter[c] ? 0.5 : 0)); this.caves(W); for (const [c, v] of s.at) this.at(this.X(c), this.Y(c), this.u, (x, y) => { if (v & 1) this.mark(this.fTile, x, y, 0.75); if (v & 2) { g.globalAlpha = 0.9; this.mark(this.dTile, x, y, 0.62); g.globalAlpha = 1; } }); }
+  }
+  const fl = p => { p = p < 1e-6 ? 1e-6 : p > 1 - 1e-6 ? 1 - 1e-6 : p; return Math.log(p / (1 - p)); };
+
+  // ---- 肖像と帯 ----
+  /** 核の中に映る、小さな海。その個体の信念(まわり5マス)をそのまま描く */
+  function lens(W, a) { const w = W.P.W, h = W.P.H, m = a.mind; if (!m) return null; const x0 = a.pos % w + ((a.pos / w | 0) & 1) * 0.5, y0 = a.pos / w | 0, cells = W.grid.ball(a.pos, 5).cells, lf = fl(W.M.pif); return (g, r) => { const k = r / 4.6; g.fillStyle = `rgb(${C.paper})`; g.fillRect(-r, -r, 2 * r, 2 * r); for (const c of cells) { let dx = c % w + ((c / w | 0) & 1) * 0.5 - x0, dy = (c / w | 0) - y0; dx -= w * round(dx / w); dy -= h * round(dy / h); const x = dx * k, y = dy * k * 0.866, cave = W.grid.shelter[c], f = m.f[c], d = m.danger(c); g.globalAlpha = cave ? 1 : clamp(abs(fl(f) - lf) / 2, 0, 1); g.fillStyle = cave ? 'rgb(7,27,58)' : `rgb(${C.blue})`; g.beginPath(); g.arc(x, y, k * 0.72, 0, TAU); g.fill(); if (cave) continue; if (f > 0.13) { g.globalAlpha = clamp(0.2 + f, 0, 1); g.fillStyle = `rgb(${C.food})`; g.beginPath(); g.arc(x, y, k * (0.24 + 0.26 * f), 0, TAU); g.fill(); } if (d > 0.17) { g.globalAlpha = clamp(0.2 + d, 0, 1); g.fillStyle = `rgb(${C.danger})`; g.beginPath(); g.arc(x, y, k * (0.24 + 0.26 * d), 0, TAU); g.fill(); } } g.globalAlpha = 1; }; }
+  /** 夜の水、または青写真の地 */
+  function ground(g, w, h, print) { if (print) { g.fillStyle = `rgb(${C.blue})`; g.fillRect(0, 0, w, h); for (let i = 0; i < w * h / 160; i++) { g.fillStyle = rnd(i) > 0.5 ? 'rgba(255,255,255,.07)' : 'rgba(6,24,58,.12)'; g.fillRect(rnd(i + 0.3) * w, rnd(i + 0.7) * h, 1 + 2 * rnd(i * 2), 1); } return; } const q = g.createRadialGradient(w * 0.42, h * 0.36, 0, w * 0.5, h * 0.5, max(w, h) * 0.72); q.addColorStop(0, '#2a2560'); q.addColorStop(0.55, '#15143a'); q.addColorStop(1, '#0b0c20'); g.fillStyle = q; g.fillRect(0, 0, w, h); }
+  /** 画面の上の帯: 青写真に写った海藻と、藻の生えた題字 */
+  function banner(cv, text, font, x, y) {
+    const r = min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (!w) return; cv.width = round(w * r); cv.height = round(h * r); const g = cv.getContext('2d'); g.scale(r, r); ground(g, w, h, true); g.lineCap = 'round'; const n = Math.ceil(w / 74); for (let i = 0; i < n; i++) { const d = rnd(i + 3), up = i % 3 !== 1; g.strokeStyle = `rgba(226,240,252,${0.1 + 0.16 * d})`; U.frond(g, (i + 0.2 + 0.6 * d) * w / n, up ? h + 6 : -6, h * (0.75 + 0.5 * rnd(i + 8)), (up ? -1 : 1) * Math.PI / 2 + (d - 0.5) * 0.9, 1, i * 7 + 2); }
+    const b = mk(w * r, h * r), q = b.getContext('2d'); q.scale(r, r); q.font = font; q.textBaseline = 'middle'; if ('letterSpacing' in q) q.letterSpacing = '0.14em'; q.fillStyle = '#fff'; q.fillText(text, x, y); const tw = q.measureText(text).width, im = q.getImageData(0, 0, b.width, b.height), on = (px, py) => im.data[(round(py * r) * b.width + round(px * r)) * 4 + 3] > 120;
+    g.strokeStyle = 'rgba(255,255,255,.62)'; for (let i = 0, k = 0; i < 9000 && k < 210; i++) { const px = x + rnd(i * 1.31) * tw, py = y - 20 + rnd(i * 2.17 + 4) * 40; if (!on(px, py)) continue; const a = rnd(i + 0.2) * TAU; if (on(px + cos(a) * 1.6, py + sin(a) * 1.6)) continue; k++; let X = px, Y = py, th = a; g.lineWidth = 0.6; g.beginPath(); g.moveTo(X, Y); for (let j = 0; j < 3; j++) { X += cos(th) * 1.7; Y += sin(th) * 1.7; th += (rnd(i + j) - 0.5) * 1.6; g.lineTo(X, Y); } g.stroke(); } g.drawImage(b, 0, 0, w, h); return tw;
+  }
+  Object.assign(U, { Sea, lens, ground, banner, SEA_COLORS: C });
+})(globalThis.Utsushi || (globalThis.Utsushi = {}));
+
+// 図鑑: この海で認められた種と、実験で進化した標本、自分で残した標本
+(function (U) {
+  'use strict';
+  const KEY = 'utsushi.box', load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }, save = b => { try { localStorage.setItem(KEY, JSON.stringify(b)); return true; } catch (e) { return false; } };
+  const pc = v => Math.round(v * 100) + '%';
+  function temper(k, x, h) { // 習性を一文で。数値のしきい値だけで決める
+    const s = []; if (k) { s.push(x[0] > 0.6 ? '遠くの藻にも飛びつく' : x[0] < 0.35 ? '目の前の藻しか追わない' : '近くの藻に向かう', x[1] > 0.45 ? '影に敏感' : '影をあまり恐れない'); } else { s.push(x[1] > 1.7 ? '思い込んだら変えない' : x[1] < 0 ? 'すぐに忘れる' : '覚えたことをほどよく保つ', x[2] > 2.6 ? '計画に忠実' : x[2] < 0.3 ? '習慣と偶然で動く' : '', x[3] > -0.5 ? '未知の場所へ出ていく' : x[3] < -3.5 ? '知ろうとしない' : ''); }
+    if (h && h.hid > 0.3) s.push('洞で過ごすことが多い'); return s.filter(Boolean).join('。') + '。';
+  }
+  function card(s, o, c) {
+    const h = s.habits, live = c.live, face = o.el('canvas'), tr = o.el('div'), a = { kind: s.kind, x: s.type, hue: s.hue, pat: s.pat, id: s.id || 0 };
+    const btn = o.el('button', { textContent: '海に放す', onclick: () => o.release(s) }), sea = s.sea && o.el('button', { textContent: 'その海を最初から見る', onclick: () => o.visit(s) }), keep = c.keep && o.el('button', { textContent: '標本に残す', onclick: e => { const b = load(); if (!b.some(q => q.name === s.name && q.seed === s.seed)) b.push({ name: s.name, kind: s.kind, type: s.type, hue: s.hue, pat: s.pat, habits: h, peak: s.peak, seed: s.seed, from: s.from, to: s.to, note: `シード ${s.seed} の海で採集` }); e.target.textContent = save(b.slice(-60)) ? '残した' : '保存できない環境'; e.target.disabled = true; } });
+    const d = o.el('div', { className: 'card' + (live === false ? ' gone' : '') }, face, o.el('h3', { textContent: s.name }), o.el('p', { className: 'mute', textContent: c.line }), o.el('p', { textContent: temper(s.kind, s.type, h) }), tr, o.el('p', { className: 'mute', textContent: h ? `寿命 平均${Math.round(h.life)}刻、子 ${h.kids.toFixed(1)}、洞で過ごす割合 ${pc(h.hid)}` : '' }), o.el('div', { className: 'btns' }, btn, ...(keep ? [keep] : []), ...(sea ? [sea] : [])));
+    requestAnimationFrame(() => { o.face(face, a, 0, live === false || !!c.print); o.make4(tr, s.kind).forEach((r, i) => { o.track(r.children[1], i, s.kind, s.type, null); r.children[2].textContent = s.kind ? s.type[i].toFixed(2) : o.num(s.type[i]); }); }); return d;
+  }
+  function render(box, head, o) {
+    const { SP, W, el } = o, now = SP.known.slice().sort((a, b) => (b.n > 0) - (a.n > 0) || b.peak - a.peak).slice(0, 60), par = s => { const p = s.parent >= 0 ? SP.list[s.parent] : null; return p ? `${p.name || '名もない系統'}から分かれた` : '海の始まりからいた'; };
+    head.textContent = `この海では ${SP.known.length}種が生まれ、いま ${SP.alive()}種が生きている。種は、形質が元の種から一定以上離れ、同時に6個体に達した系統に付ける便宜的な区切り。絶えた種と標本は、青写真で残る。`;
+    const t = x => x.toLocaleString(), list = now.map(s => card({ ...s, habits: SP.habits(s), seed: W.seed, from: s.recognized, to: s.last }, o, { keep: true, live: s.n > 0, line: `${par(s)}。${s.n > 0 ? `いま${s.n}個体、最盛期は${t(s.peakAt)}刻の${s.peak}個体` : `最盛期は${s.peak}個体、${t(s.last)}刻に絶えた`}` }));
+    const mine = load().map(s => card(s, o, { line: s.note, print: true })), exp = (U.SPECIMENS || []).map(s => card(s, o, { line: s.note, print: true })), sec = (n, a) => (a.length ? [Object.assign(el('h2', { textContent: n }), { style: 'grid-column:1/-1;margin-top:10px' }), ...a] : []);
+    box.replaceChildren(...sec('この海の種', list), ...sec('残した標本', mine), ...sec('実験で進化した標本', exp));
+  }
+  U.Book = { render };
+})(globalThis.Utsushi);
+
+
+
+// 画面の進行役: 時間、選択、操作の記録(再現票)、各欄の更新
+(function (U) {
+  'use strict';
+  const { World, Species, Sea, creature, pose, mood, lens, ground, banner, colorOf, Why, WORLD, GENES, NP, HORIZON: T, log } = U;
+  const $ = id => document.getElementById(id), el = (t, p, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; }, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const COL = { food: '#eba914', info: '#2b8fd0', fear: '#dc4a33', save: '#8493a8', habit: '#a1468f' }, INK = '#0f2a4c', MUTE = '#4a627f', RULE = '#c3d0de', FONT = '"BIZ UDPGothic","Yu Gothic UI",Meiryo,sans-serif', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const EVENTS = [['peril', '荒れ', '影が増える海況にする'], ['calm', '凪', '影の少ない海況にする'], ['murk', '濁り', '1200刻のあいだ、見まちがいが増える'], ['famine', '飢饉', '500刻のあいだ、藻の供給が約3分の1になる'], ['migrate', '藻の大移動', '藻の群れがすべて別の場所へ移る'], ['cull', '大量死', '約8割が無作為に死ぬ']];
+  const SLIDERS = [['V', '変わりやすさ', -3, 4, 0.1, 1], ['influx', '藻の豊かさ', 0.2, 3, 0.05], ['calm', '影の数（凪）', 0, 48, 1], ['peril', '影の数（荒れ）', 0, 60, 1], ['beta', 'かじられやすさ', 0, 1, 0.05], ['clarity', '見えやすさ', -2.5, 2.5, 0.1, 1], ['shelterMetab', '洞での代謝', 0, 1.2, 0.05], ['season', '季節の強さ', 0, 1, 0.05], ['mutSd', '変異の大きさ', 0, 0.6, 0.01]];
+  const G0 = [0.5, 1.2, 1.5, -2];
+  const SCENES = [
+    { name: '標準の海', note: '開始時の形質はばらばら。ここから進化を見る', p: {}, f: [{ kind: 0, n: 80 }], find: 'story' },
+    { name: '暗い部屋の罠', note: '洞の外に藻があるのに出てこない個体を追う', p: { shelterMetab: 0.5 }, f: [{ kind: 0, n: 80, genes: [0.3, 1, 2, -5], sd: 0.3 }], warm: 260, find: 'cave' },
+    { name: '幻を追う', note: '見まちがいを信じやすく、信念を手放しにくい個体たち', p: { clarity: 0.7 }, f: [{ kind: 0, n: 80, genes: [1.6, 2.2, 2, -0.5], sd: 0.25 }], warm: 150, find: 'wrong' },
+    { name: '習慣の道', note: '計画より習慣で動く個体たち。右の海に通い慣れた道が浮かぶ', p: {}, f: [{ kind: 0, n: 80, genes: [0.3, 1, -1.8, -3], sd: 0.2 }], warm: 300, find: 'habit' },
+    { name: 'うつし 対 こだま', note: '信じて動く者と、反射で動く者を同数で始める', p: {}, f: [{ kind: 0, n: 45, genes: G0, sd: 0.4 }, { kind: 1, n: 45, mode: { graze: true } }], warm: 40, find: 'story' },
+    { name: '影だらけの海', note: '荒れつづける海で、恐れと食欲がせめぎ合う', p: { calm: 30, peril: 30, beta: 0.6 }, f: [{ kind: 0, n: 80, genes: G0, sd: 0.5 }], warm: 120, find: 'story' }];
+
+  let W, SP, rec, at = 0, sel = null, snap = null, sig = null, hist = [], disp, gone, prevFood, hover = -1, ptr = null, tab = 'one', playing = true, speed = 4, acc = 0, near = true, pool = [], marks = [], tl, rate = 0, trail = [], prefer = 'story', died = null, warming = false;
+  const real = new Sea($('real')), bel = new Sea($('belief'), true);
+  const say = m => { $('msg').textContent = m; $('msg').classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => $('msg').classList.remove('on'), 3200); };
+
+  // ---- 海を作る・操作を記録する ----
+  function begin(r, warm, find) {
+    rec = { v: 1, seed: r.seed, params: r.params || {}, founders: r.founders, log: r.log || [] }; at = 0; W = new World({ seed: rec.seed, params: { ...rec.params }, founders: rec.founders }); W.rec = rec;
+    sel = snap = sig = died = null; hist = []; trail = []; marks = []; pool = []; tl = { t: [], sp: [], hist: [], med: [], sil: [], n: [], every: 20 }; gone = new Array(W.N).fill(null); prevFood = Uint8Array.from(W.food); fresh();
+    for (const a of W.agents) a.seen = new Int32Array(W.N); SP = new Species(W);
+    const ob = W.onBirth, od = W.onDeath; const calm = () => !still && speed > 0 && speed <= 40 && !warming; real.fx = [];
+    W.onBirth = (b, a) => { ob(b, a); b.seen = (pool.pop() || new Int32Array(W.N)).fill(0); if (calm()) real.burst('bud', b.pos, b.kind ? 'rgb(255,248,232)' : colorOf(b.hue)); }; W.onDeath = (a, why) => { od(a, why); if (calm()) real.burst('fade', a.pos, a.kind ? 'rgb(226,214,190)' : colorOf(a.hue)); if (a === sel) { died = { a, why, t: W.t }; snap = null; } if (a.seen && a !== sel) pool.push(a.seen); };
+    W.onDecide = (a, out) => { const g = W.grid, s = a.seen; for (let j = g.viewOff[a.pos]; j < g.viewOff[a.pos + 1]; j++) s[g.viewCell[j]] = W.t; if (a === sel) snap = Why.capture(W, a, out); };
+    const dec = W.decide; W.decide = function (a) { const r = dec.call(this, a); if (a === sel && a.kind) { const g = W.grid, m = new Map(); for (let j = g.viewOff[a.pos], i = 0; j < g.viewOff[a.pos + 1]; j++, i++) m.set(g.viewCell[j], W.of[i] | W.oh[i] << 1); sig = { at: m, pos: a.pos }; } return r; };
+    prefer = find || 'story'; warming = true; sample(); const n = warm || 0, t0 = performance.now(); while (W.t < n && performance.now() - t0 < 6000) { tick(); if (W.t === n - 90) pick(prefer) || pick('any'); } if (!n || !sel || !(SCORE[prefer](sel) > 0.8)) { const h = sel; if (!pick(prefer) && !h) pick('any'); } tick(); warming = false;
+    sync(); show();
+  }
+  const fresh = () => { disp = { k: new Float32Array(W.N), f: new Float32Array(W.N), h: new Float32Array(W.N) }; };
+  const OPS = {
+    p(k, v) { if (k === 'clarity' || k === 'influx') { const s = W.spells.find(x => x.name === (k === 'clarity' ? 'murk' : 'famine')); if (s) { s.keep = v; v *= 0.35; } } if (k === 'clarity') W.setClarity(v); else W.P[k] = v; if (k === 'shelterMetab') W.M.shelterMetab = v; },
+    e(n) { W.event(n); marks.push([W.t, EVENTS.find(x => x[0] === n)[1]]); },
+    r(kind, x, n, hue, pat) { let s = null; for (let i = 0; i < n && W.agents.length < W.P.cap; i++) { let c; do c = W.rm.int(W.N); while (W.grid.shelter[c]); const a = W.addAgent({ kind, x: x.slice(), hue, pat, pos: c, E: 0.6, tag: kind, mode: kind ? { graze: true } : undefined }); a.seen = new Int32Array(W.N); SP.join(a, s || (s = SP.make(a, null))); } marks.push([W.t, '放流']); },
+  };
+  function op(...o) { rec.log.length = at; rec.log.push([W.t, ...o]); at++; OPS[o[0]](...o.slice(1)); }
+  const pack = r => 'UTSUSHI1.' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({ ...r, end: W.t }))));
+  const unpack = s => { s = s.trim(); if (!s.startsWith('UTSUSHI1.')) throw new Error(); const r = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.slice(9)), c => c.charCodeAt(0)))); if (typeof r.seed !== 'number' || !Array.isArray(r.founders) || !Array.isArray(r.log)) throw new Error(); return r; };
+
+  // ---- 1刻 ----
+  function tick() {
+    while (at < rec.log.length && rec.log[at][0] <= W.t) { const o = rec.log[at++]; OPS[o[1]](...o.slice(2)); }
+    prevFood.set(W.food); if (sel) sel.watch = true; W.step();
+    let eat = null; for (let c = 0; c < W.N; c++) if (prevFood[c] && !W.food[c]) { if (!eat) { eat = new Map(); for (const a of W.agents) if (a.got) eat.set(a.pos, a.id); } gone[c] = { t: W.t, by: eat.has(c) ? 'eaten' : 'moved', id: eat.get(c) }; }
+    if (sel && !died) { trail.push(sel.prev); if (trail.length > 40) trail.shift(); if (sel.mind) measure(sel); }
+    if (W.t % tl.every === 0) sample();
+    if (died && (speed === 0 || W.t - died.t > (speed > 40 ? 60 : 8))) follow();
+  }
+  // 驚き F と、まわり6マスの思い違い -ln q(真の状態)
+  const near6 = new Map(); let nearGrid = null;
+  function measure(a) {
+    if (nearGrid !== W.grid) { near6.clear(); nearGrid = W.grid; } let b = near6.get(a.pos); if (!b) near6.set(a.pos, b = W.grid.ball(a.pos, 6).cells.filter(c => !W.grid.shelter[c]));
+    const m = a.mind, M = W.M, ph = (1 - M.piz) * M.pih[0] + M.piz * M.pih[1]; let e = 0, z = 0; const nl = (p, s) => -Math.log(Math.max(1e-9, s ? p : 1 - p)); for (const c of b) { e += nl(m.f[c], W.food[c]) + nl(m.danger(c), W.dang[c]); z += nl(M.pif, W.food[c]) + nl(ph, W.dang[c]); }
+    hist.push([m.F, e / b.length, z / b.length, W.grid.shelter[a.prev]]); if (hist.length > 260) hist.shift();
+  }
+  function follow() {
+    const d = died.a, why = died.why, kids = W.agents.filter(x => x.parent === d.id), kin = kids.length ? kids : W.agents.filter(x => x.sp === d.sp), g = (kin.length ? kin : W.agents).slice(); died = null; // 並べ替えるので必ず写しを使う(海の順序を変えると歴史が変わる)
+    if (!g.length) { sel = null; return; }
+    g.sort((x, y) => y.E - x.E); const n = g[0]; if (tab === 'one' && speed && speed < 100) say(`#${d.id} は${WHY[why]}死んだ。${kids.length ? '子' : '近い血筋'}の #${n.id} を追う`); choose(n);
+  }
+  const WHY = { hunger: '飢えて', bite: '影にかじられて', age: '寿命で', null: '大量死に巻き込まれて' };
+
+  // ---- 個体を選ぶ ----
+  function choose(a) { if (sel) sel.watch = false; sel = a; snap = sig = died = null; hist = []; trail = []; fresh(); if (a) a.watch = true; }
+  const ghosts = a => { let n = 0; for (let c = 0; c < W.N; c++) if (a.mind.f[c] > 0.5 && !W.food[c]) n++; return n; };
+  const SCORE = {
+    any: a => a.E, wrong: a => (a.kind ? -1 : ghosts(a) + (a.act < 6 ? 0.5 : 0)), curious: a => (a.kind ? -99 : a.x[3]), old: a => a.age, kodama: a => (a.kind ? a.E : -1), habit: a => { if (a.kind) return -1; let m = 0; for (const v of a.mind.habit) if (v >= 4) m += 1; return m; },
+    cave: a => { if (a.kind || !W.grid.shelter[a.pos] || a.act < 6) return -1; const b = W.grid.ball(a.pos, 6); let i = b.cells.findIndex(c => W.food[c]); return a.E + (i < 0 ? 0 : 3 - b.dist[i] * 0.2); },
+    story: a => { if (a.kind) return -1; const g = ghosts(a); return (g ? 1 + Math.min(g, 4) * 0.3 : 0) + (a.act < 6 ? 0.4 : 0) + (a.E > 0.35 && a.E < 0.75 ? 0.5 : 0) + Math.min(a.age, 300) / 600 + Math.min(1, a.x[2] / 3) * 0.3; },
+  };
+  function pick(how) { let b = null, s = -0.999; for (const a of W.agents) { const v = SCORE[how](a); if (v > s) { s = v; b = a; } } if (b) choose(b); return b; }
+
+  // ---- 進化の記録 ----
+  const BINS = 26;
+  function sample() {
+    const by = {}; let k = 0; for (const a of W.agents) { const s = SP.list[a.sp]; by[s.name ? s.id : -1] = (by[s.name ? s.id : -1] || 0) + 1; k += a.kind; }
+    const kind = k > W.agents.length / 2 ? 1 : 0, A = W.agents.filter(a => a.kind === kind), H = [0, 1, 2, 3].map(i => { const h = new Uint8Array(BINS), g = GENES[kind][i]; for (const a of A) h[Math.min(BINS - 1, Math.floor((a.x[i] - g.lo) / (g.hi - g.lo) * BINS))]++; return h; }), med = f => [0, 1, 2, 3].map(i => { const v = A.map(a => f(a)[i]).sort((x, y) => x - y); return v.length ? v[v.length >> 1] : null; });
+    tl.t.push(W.t); tl.sp.push(by); tl.hist.push(H); tl.med.push(med(a => a.x)); tl.sil.push(med(a => a.y)); tl.n.push([W.agents.length, W.z]); tl.kind = kind;
+    if (tl.t.length > 900) { for (const q of ['t', 'sp', 'hist', 'med', 'sil', 'n']) tl[q] = tl[q].filter((_, i) => i % 2 === 0); tl.every *= 2; }
+  }
+
+  // ---- 描く ----
+  const fit = (c, h) => { const r = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, H = h || c.clientHeight; if (c.width !== Math.round(w * r) || c.height !== Math.round(H * r)) { c.width = Math.round(w * r); c.height = Math.round(H * r); } const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, H); return [g, w, H]; };
+  let info = null;
+  /** 絵の時計(秒)。動きを減らす設定では、海の刻だけで進む。止めれば絵も止まる */
+  const clock = now => (still ? W.t / 4 : now / 1000);
+  function seas(now, frac) {
+    if (!real.size(W.P.W, W.P.H) || !bel.size(W.P.W, W.P.H)) return; const z = near && sel ? 2.3 : 1; let x = 0, y = 0; if (sel) [x, y] = real.pos(sel, frac);
+    for (const s of [real, bel]) { s.look(x, y, z); s.size(W.P.W, W.P.H); }
+    const o = { frac, time: clock(now), still, fast: speed === 0 || speed > 40, habit: true }; real.g.globalAlpha = 1; real.real(W, died ? null : sel, o);
+    if (!sel) { bel.blank(); return; } const alive = !died;
+    if (sel.kind) { if (sig) bel.signals(W, sig); } else { bel.belief(W, sel, disp, o); info = snap ? Why.explain(W, sel, snap, { seen: sel.seen, gone }) : null; }
+    if (trail.length > 1) for (const s of [real, bel]) s.line(trail, s === bel ? 'rgba(150,186,220,.75)' : 'rgba(255,255,255,.36)', 1.8, [1, 7]);
+    if (snap && alive) {
+      const mx = Math.max(...snap.ok.map(p => snap.q[p])); for (const p of snap.ok) if (p && p !== snap.choice && snap.q[p] > 0.015) bel.plan(W, snap, p, `rgba(255,255,255,${0.2 + 0.55 * snap.q[p] / mx})`, 1.6);
+      for (const s of [real, bel]) s.plan(W, snap, snap.choice, 'rgba(255,255,255,.96)', s === bel ? 3.6 : 2.6); if (info) for (const c of [info.mark, info.near]) if (c >= 0) for (const s of [real, bel]) s.ring(c, 'rgba(255,255,255,.95)', 1.12, !W.food[c] && !W.dang[c]);
+    }
+    if (alive) bel.self(W, sel, frac, o, clamp(bel.u * 0.5, 5.5, 40));
+    if (hover >= 0) for (const s of [real, bel]) s.ring(hover, '#fff', 1.05); bel.finish();
+  }
+  const num = v => (v >= 0.05 ? '+' : v <= -0.05 ? '−' : '') + Math.abs(v).toFixed(1), pc = v => Math.round(v * 100) + '%';
+  function track(c, i, kind, x, pop) { const [g, w, h] = fit(c), G = GENES[kind][i], X = v => 5 + (v - G.lo) / (G.hi - G.lo) * (w - 10); g.fillStyle = RULE; g.fillRect(5, h / 2 - 1, w - 10, 2); g.fillStyle = 'rgba(30,95,160,.34)'; if (pop) for (const a of pop) if (a.kind === kind) { g.beginPath(); g.arc(X(a.x[i]), h / 2 + ((a.id * 7) % 9 - 4), 1.5, 0, 7); g.fill(); } if (!kind) { g.fillStyle = '#7f97b1'; g.fillRect(X(0) - 0.5, 1, 1, h - 2); } g.fillStyle = INK; g.fillRect(X(x[i]) - 1.5, 0, 3, h); }
+  /** 図鑑の1枚。print なら青写真にする */
+  function face(c, a, size, print) { const [g, w, h] = fit(c); ground(g, w, h, print); creature(g, w * 0.44, h * 0.52, size || room(a, w, h), -0.14, a, 1.7, { still, print }); }
+  /** 枠に収まる大きさ。腕が長い、または体が長いほど小さくする */
+  const room = (a, w, h) => Math.min(w * 0.23, h * 0.41) / (a.kind ? 1 : 1 + 0.5 * clamp((a.x[3] + 3.2) * 0.16, 0, 1.1));
+  /** 選んだ個体の肖像。しぐさは海の中と同じ姿勢を使い、体の部分と形質の対応を引き出し線で示す */
+  const PARTS = [['eye', '眼', 0], ['shell', '殻', 1], ['body', '体の細さ', 2], ['arm', '腕', 3]];
+  function portrait(now) {
+    const [g, w, h] = fit($('face')), t = W ? clock(now) : 0; ground(g, w, h); if (!sel) return; if (!still) for (let i = 0; i < 26; i++) { const a = (i * 0.618) % 1, y = h - ((t * (5 + 9 * a) + i * 47) % (h + 20)) + 10; g.fillStyle = `rgba(200,204,255,${0.12 + 0.3 * a})`; g.fillRect((i * 83.7 + Math.sin(t * 0.5 + i) * 9) % w, y, 1 + 1.4 * a, 1 + 1.4 * a); }
+    const p = pose(W, sel, { time: t, still, fast: speed === 0 || speed > 40 }), ang = -0.16 + (still ? 0 : 0.05 * Math.sin(t * 0.7)), k = room(sel, w, h) * 0.94, q = { ...p, ang, look: p.look - p.ang + ang, bend: p.bend * 0.5, grow: 0.7 + 0.3 * p.grow };
+    if (died) g.globalAlpha = 0.4; const m = creature(g, w * 0.45, h * 0.53, k, ang, sel, t, { pose: q, still, lens: died ? null : lens(W, sel) }); g.globalAlpha = 1; if (sel.kind || died) return;
+    g.font = '12px ' + FONT; g.textBaseline = 'middle'; const spot = { eye: [w - 10, h - 34, 1], arm: [w - 10, 20, 1], shell: [10, h - 16, 0], body: [10, 20, 0] };
+    for (const [key, part, i] of PARTS) { const [x, y, right] = spot[key], text = `${part}　${GENES[0][i].name}`, tw = g.measureText(text).width, [mx, my] = m[key], x0 = right ? x - tw - 6 : x + tw + 6; g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y); g.lineTo(lp(x0, mx, 0.35), y); g.lineTo(mx, my); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(mx, my, 2, 0, 7); g.fill(); g.fillText(text, right ? x - tw : x, y); }
+  }
+  const lp = (a, b, t) => a + (b - a) * t;
+  const make4 = (box, kind) => { if (box.dataset.k !== String(kind)) { box.dataset.k = kind; box.replaceChildren(...GENES[kind].map(g => el('div', { className: 'tr' }, el('span', { textContent: g.name }), el('canvas'), el('b')))); } return [...box.children]; };
+  const cap = 38; // 棒の中央線の位置(%)
+  function one() {
+    if (!sel) { $('name').textContent = 'この海には、もう誰もいない'; $('say').textContent = '「環境と実験の場面」から、新しい海を始められる。'; $('mood').textContent = ''; $('rows').replaceChildren(); return; }
+    const s = SP.list[sel.sp]; $('mood').textContent = died ? '体がほどけ、海へ散った。' : mood(W, sel); $('name').textContent = `${(s && s.name) || '名もない系統'} #${sel.id}`; $('bio').textContent = died ? '死んだ' : `${sel.kind ? 'こだま' : 'うつし'} ・ ${sel.age}刻 ・ 子${sel.kids}`; make4($('traits'), sel.kind).forEach((r, i) => { track(r.children[1], i, sel.kind, sel.x, W.agents); r.children[2].textContent = sel.kind ? sel.x[i].toFixed(2) : num(sel.x[i]); });
+    $('btitle').textContent = sel.kind ? 'この個体が、いま感じたもの' : 'この個体が信じている海';
+    if (died) { const w = died.why; $('say').textContent = `${WHY[w]}死んだ。`; if (w === 'hunger' && W.grid.shelter[sel.pos]) { const b = W.grid.ball(sel.pos, 8), i = b.cells.findIndex(c => W.food[c]); if (i > 0) $('say').textContent = `洞の中で飢えて死んだ。${b.dist[i]}マス先には藻があった。`; } $('rows').replaceChildren(); $('chips').replaceChildren(); $('tkey').replaceChildren(); return; }
+    if (sel.kind) { let f = 0, h = 0; if (sig) for (const v of sig.at.values()) { f += v & 1; h += v >> 1; } $('say').textContent = `藻の合図を${f}個、影の合図を${h}個感じた。${sel.act === 6 && !W.grid.shelter[sel.pos] ? 'さっき食べられたので、動かない。' : ''}こだまは合図に反応するだけで、海を思い描くことも、覚えておくこともない。`; $('rows').replaceChildren(); $('tkey').replaceChildren(); chips([['体力', pc(sel.E)]]); return; }
+    if (!info) return;
+    $('say').replaceChildren(...info.say.map(x => el('span', { className: x.tone || '', textContent: x.text })));
+    let mx = 1; for (const r of info.rows) { let p = 0, n = 0; for (const v of r.v) if (v > 0) p += v; else n -= v; mx = Math.max(mx, p / (100 - cap), n / cap * 1); mx = Math.max(mx, 0.02); }
+    let S = 0; for (const r of info.rows) { let p = 0, n = 0; for (const v of r.v) if (v > 0) p += v; else n -= v; S = Math.max(S, p / (99 - cap), n / (cap - 1)); } S = Math.max(S, 0.02);
+    $('rows').replaceChildren(...info.rows.map(r => { let p = cap, n = cap; const bar = el('div', { className: 'bar' }); r.v.forEach((v, i) => { const w = Math.abs(v) / S; if (w < 0.4) return; const b = el('u', { title: `${Why.TERMS[i][1]} ${num(v)}` }); b.style.width = w + '%'; b.style.background = COL[Why.TERMS[i][0]]; if (v > 0) { b.style.left = p + '%'; p += w; } else { n -= w; b.style.left = n + '%'; } bar.append(b); }); return el('div', { className: 'why' + (r.chosen ? ' on' : '') }, el('span', { textContent: (r.chosen ? '▶ ' : '　') + r.name }), bar, el('span', { textContent: r.q < 0.005 ? '<1%' : pc(r.q) })); }));
+    if (!$('tkey').children.length) $('tkey').replaceChildren(...Why.TERMS.map(([k, n]) => { const i = el('i'); i.style.background = COL[k]; return el('span', {}, i, n); }));
+    const q = sel.mind.qz; chips([['体力', pc(sel.E)], ['海は荒れていると', q > 0.5 ? `思う（${pc(q)}）` : `思わない（${pc(q)}）`], ['実際の海況', W.z ? '荒れ' : '凪']]);
+  }
+  const chips = a => $('chips').replaceChildren(...a.map(([k, v]) => el('span', {}, k + ' ', el('b', { textContent: v }))));
+  function gaps() {
+    const n = 260, draw = (id, i, base, label) => { const [g, w, h] = fit($(id)); g.fillStyle = 'rgba(150,146,214,.30)'; const X = k => w - (hist.length - k) * w / n; hist.forEach((q, k) => { if (q[3]) g.fillRect(X(k), 0, w / n + 0.6, h); }); let mx = 0.001; for (const q of hist) mx = Math.max(mx, q[i], base ? q[2] : 0); mx *= 1.08; const L = (j, c, d, lw) => { g.strokeStyle = c; g.lineWidth = lw; g.setLineDash(d); g.beginPath(); hist.forEach((q, k) => g.lineTo(X(k), h - 2 - q[j] / mx * (h - 5))); g.stroke(); g.setLineDash([]); }; g.fillStyle = RULE; g.fillRect(0, h - 1, w, 1); if (base) L(2, '#6d86a2', [3, 4], 1.4); L(i, base ? '#c93a22' : '#13427a', [], 2); $(label).textContent = hist.length ? hist[hist.length - 1][i].toFixed(base ? 2 : 0) + ' nat' + (base ? '／マス' : '') : ''; };
+    if (sel && sel.kind) { hist = []; } draw('g1', 0, false, 'v1'); draw('g2', 1, true, 'v2');
+  }
+  function evo() {
+    const [g, w, h] = fit($('stream'), 190), n = tl.t.length; if (n < 2) return; const mx = Math.max(...tl.n.map(x => x[0]), 20), X = i => i / (n - 1) * w, mid = h * 0.54, k = (h * 0.8) / mx, ids = [...new Set(tl.sp.flatMap(o => Object.keys(o)))].map(Number).sort((a, b) => a - b);
+    for (let i = 0; i < n; i++) if (tl.n[i][1]) { g.fillStyle = 'rgba(220,74,51,.10)'; g.fillRect(X(i), 18, w / (n - 1) + 0.6, h - 18); }
+    const base = tl.n.map(x => mid - x[0] * k / 2), lab = []; for (const id of ids) { const s = SP.list[id]; g.fillStyle = id < 0 ? '#c9d4df' : s.kind ? `hsl(38,30%,${72 - (id % 3) * 7}%)` : colorOf(s.hue); g.globalAlpha = id < 0 || s.kind ? 1 : 0.68 + (id * 5 % 4) * 0.1; const top = base.slice(); g.beginPath(); for (let i = 0; i < n; i++) g.lineTo(X(i), top[i]); let best = 0, bi = 0; for (let i = n - 1; i >= 0; i--) { const v = (tl.sp[i][id] || 0) * k; base[i] += v; g.lineTo(X(i), base[i]); if (v > best) { best = v; bi = i; } } g.closePath(); g.fill(); g.globalAlpha = 1; g.strokeStyle = '#eef2f6'; g.lineWidth = 1.2; g.stroke(); if (id >= 0 && best > 18) { g.font = '600 13px ' + FONT; const half = Math.ceil((g.measureText(s.name).width / 2 + 5) / w * (n - 1)); let bm = 0, at = -1; for (let i = half; i < n - half; i += Math.max(1, half >> 2)) { let hi = -1e9, lo = 1e9; for (let j = i - half; j <= i + half; j++) { hi = Math.max(hi, top[j]); lo = Math.min(lo, base[j]); } if (lo - hi > bm) { bm = lo - hi; at = i; bi = (lo + hi) / 2; } } if (bm > 15) lab.push([s.name, at, bi]); } // 名前が帯の中に収まる場所だけに書く
+      }
+    g.font = '600 13px ' + FONT; g.textBaseline = 'middle'; const used = []; for (const [t, i, y] of lab) { const tw = g.measureText(t).width, x = clamp(X(i) - tw / 2, 4, w - tw - 4); if (used.some(q => Math.abs(q[1] - y) < 15 && x < q[0] + q[2] + 8 && x + tw + 8 > q[0])) continue; used.push([x, y, tw]); g.fillStyle = '#0b1f3a'; g.fillText(t, x, y); }
+    g.font = '12px ' + FONT; const span = tl.t[n - 1] - tl.t[0]; let lx = -99; for (const [t, m] of marks) { const x = (t - tl.t[0]) / span * w; if (x > w) continue; g.fillStyle = '#b5301a'; g.fillRect(x, 16, 1, h - 16); if (x - lx > 60) { g.fillText(m, Math.min(x + 4, w - 60), 9); lx = x; } } g.fillStyle = MUTE; g.fillText(`${tl.t[0].toLocaleString()}刻`, 0, h - 7); const e = `${tl.t[n - 1].toLocaleString()}刻　${tl.n[n - 1][0]}個体`; g.fillText(e, w - g.measureText(e).width, h - 7);
+    const box = $('strips'); if (box.dataset.k !== String(tl.kind)) { box.dataset.k = tl.kind; box.replaceChildren(...GENES[tl.kind].map(q => el('div', {}, el('h3', { textContent: q.name }), Object.assign(el('canvas'), { style: 'height:120px' })))); }
+    [...box.children].forEach((b, i) => { const [g, w, h] = fit(b.children[1], 120), G = GENES[tl.kind][i], cw = w / n, bh = h / BINS, Y = v => h - (v - G.lo) / (G.hi - G.lo) * h; g.fillStyle = '#e2eaf2'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 2) { const j = Math.min(n - 1, Math.floor(x / w * n)), H = tl.hist[j][i]; let s = 0; for (const v of H) s += v; if (s) for (let y = 0; y < BINS; y++) if (H[y]) { g.fillStyle = `rgba(19,66,122,${Math.min(0.8, H[y] / s * 2.2)})`; g.fillRect(x, h - (y + 1) * bh, 2, bh + 0.5); } } const L = (a, c, d, lw = 2) => { g.strokeStyle = c; g.lineWidth = lw; g.setLineDash(d); g.beginPath(); a.forEach((v, j) => { if (v[i] != null) g.lineTo(X2(j), Y(v[i])); }); g.stroke(); g.setLineDash([]); }, X2 = j => j / (n - 1) * w; L(tl.med, '#fff', [], 5); L(tl.med, INK, []); L(tl.sil, '#fff', [], 4); L(tl.sil, '#c97a00', [4, 4]); g.fillStyle = MUTE; g.font = '11px ' + FONT; g.fillText(tl.kind ? '1' : num(G.hi), 3, 10); g.fillText(tl.kind ? '0' : num(G.lo), 3, h - 4); if (!tl.kind) { g.fillStyle = 'rgba(74,98,127,.45)'; g.fillRect(0, Y(0), w, 1); } });
+  }
+  function sync() {
+    for (const r of $('sliders').children) { const [k, , , , , lg] = r.def, i = r.children[1]; let v = W.P[k]; const s = W.spells.find(x => (x.name === 'murk' && k === 'clarity') || (x.name === 'famine' && k === 'influx')); if (s) v = s.keep; if (document.activeElement !== i) i.value = lg ? Math.log2(v) : v; r.children[2].textContent = v >= 10 || Number.isInteger(v) ? String(+v.toFixed(1)) : v.toFixed(2); }
+    $('seed').value = rec.seed; $('win').checked = !!W.P.caveWindow; $('nu').value = rec.founders.filter(f => !f.kind).reduce((s, f) => s + f.n, 0); $('nk').value = rec.founders.filter(f => f.kind).reduce((s, f) => s + f.n, 0); for (const i of ['nu', 'nk']) $(i).nextElementSibling.textContent = $(i).value;
+  }
+  let lastPanel = 0;
+  function show() { for (const b of document.querySelectorAll('[role=tab]')) b.setAttribute('aria-selected', b.dataset.t === tab); for (const p of document.querySelectorAll('[role=tabpanel]')) p.hidden = p.id !== tab; lastPanel = 0; if (tab === 'book') U.Book.render($('cards'), $('bookhead'), { W, SP, rec, face, make4, track, num, release, visit, el }); }
+  function visit(s) { begin(JSON.parse(JSON.stringify(s.sea)), 0, s.kind ? 'kodama' : 'story'); tab = 'evo'; show(); ui(); scrollTo(0, 0); say(`本番の実験と同じ海（シード ${s.sea.seed}）を最初からたどる`); }
+  function release(s) { op('r', s.kind, s.type.map(v => +v.toFixed(3)), 12, s.hue, s.pat); say(`${s.name} を12個体、海に放した`); }
+
+  // ---- 時間 ----
+  let prev = 0, cnt = 0, cntAt = 0, fr = 0;
+  function frame(now) {
+    const dt = Math.min(100, now - prev); prev = now; fr++;
+    if (playing) { const t0 = performance.now(); if (speed === 0) { do { tick(); cnt++; } while (performance.now() - t0 < 24); acc = 1; } else { acc += dt / 1000 * speed; let n = 0; while (acc >= 1 && performance.now() - t0 < 24) { tick(); cnt++; acc--; n++; } if (acc > 2) acc = 1; } }
+    if (now - cntAt > 1000) { rate = cnt / (now - cntAt) * 1000; cnt = 0; cntAt = now; }
+    const top = $('seas').getBoundingClientRect().bottom > 0; if (top && (speed !== 0 || fr % 2 === 0 || !playing)) seas(now, playing && speed && speed <= 40 ? Math.min(1, acc) : 1); else if (sel && !sel.kind && snap) info = Why.explain(W, sel, snap, { seen: sel.seen, gone }); if (tab === 'one' && (speed !== 0 || fr % 2 === 0 || !playing)) portrait(now);
+    if (now - lastPanel > (tab === 'one' ? 120 : 500)) { lastPanel = now; if (ptr) point(); const n = W.agents.length, k = W.agents.reduce((s, a) => s + a.kind, 0); $('stat').textContent = `シード ${rec.seed}　${W.t.toLocaleString()}刻　うつし ${n - k}　こだま ${k}　種 ${SP.alive()}　${playing ? Math.round(rate) + '刻/秒' : '停止中'}`; if (tab === 'one') { one(); gaps(); } else if (tab === 'evo') evo(); }
+    requestAnimationFrame(frame);
+  }
+
+  // ---- 入力 ----
+  let bandW = 0; const band = () => { const c = $('band'); if (c.clientWidth === bandW) return; bandW = c.clientWidth; banner(c, 'うつしの海', '500 28px "Yu Mincho","YuMincho","BIZ UDPMincho","Hiragino Mincho ProN",serif', $('band').parentElement.querySelector('h1').offsetLeft, $('band').parentElement.querySelector('h1').offsetTop + 31); };
+  new ResizeObserver(band).observe($('band').parentElement);
+  const setSpeed = v => { speed = v; playing = true; acc = 0; ui(); }, ui = () => { $('play').textContent = playing ? '止める' : '進める'; for (const b of document.querySelectorAll('[data-v]')) b.setAttribute('aria-pressed', playing && +b.dataset.v === speed); $('near').setAttribute('aria-pressed', near); $('near').textContent = near ? '全景を見る' : '寄って追う'; };
+  $('play').onclick = () => { playing = !playing; ui(); }; $('step').onclick = () => { playing = false; tick(); ui(); }; for (const b of document.querySelectorAll('[data-v]')) b.onclick = () => setSpeed(+b.dataset.v); $('near').onclick = () => { near = !near; ui(); };
+  $('find').onchange = e => { const v = e.target.value; if (v && !pick(v)) say('いまは、当てはまる個体がいない'); e.target.value = ''; e.target.blur(); };
+  for (const b of document.querySelectorAll('[role=tab]')) b.onclick = () => { tab = b.dataset.t; show(); };
+  for (const [s, id] of [[real, 'real'], [bel, 'belief']]) {
+    const c = $(id); c.onmousemove = e => { ptr = [s, c, e.clientX, e.clientY]; point(); }; c.onmouseleave = () => { ptr = null; point(); };
+    c.onclick = e => { const r = c.getBoundingClientRect(), p = s.pick(e.clientX - r.left, e.clientY - r.top); let b = null, d = 3; for (const a of W.agents) { const q = W.grid.dist(a.pos, p); if (q < d) { d = q; b = a; } } if (b) { choose(b); if (!playing) { lastPanel = 0; say(`#${b.id} を選んだ。1刻進めると、その心が見える`); } } };
+  }
+  /** 指しているマスを調べ直す。マウスを動かさなくても、海が進んだり画面がずれたりすれば中身が変わる */
+  function point() { if (ptr) { const [s, c, x, y] = ptr, r = c.getBoundingClientRect(); if (x >= r.left && x < r.right && y >= r.top && y < r.bottom) { hover = s.pick(x - r.left, y - r.top); tip(x, y); return; } } hover = -1; $('tip').style.display = 'none'; }
+  function tip(x, y) { const c = hover, t = $('tip'); let s = W.grid.shelter[c] ? '洞' : `実際：${W.food[c] ? '光藻がある' : '藻はない'}${W.dang[c] ? '、影がいる' : ''}`; if (sel && !sel.kind && !died && !W.grid.shelter[c]) { const m = sel.mind, k = sel.seen[c]; s += `\n信念：藻 ${pc(m.f[c])}、危険 ${pc(m.danger(c))}\n${k ? `最後に見たのは${W.t - k}刻前` : 'まだ見たことがない'}`; } t.style.whiteSpace = 'pre-line'; t.textContent = s; t.style.display = 'block'; t.style.left = Math.min(x + 14, innerWidth - t.offsetWidth - 8) + 'px'; t.style.top = Math.min(y + 14, innerHeight - t.offsetHeight - 8) + 'px'; }
+  $('sliders').append(...SLIDERS.map(d => { const [k, n, lo, hi, st, lg] = d, i = el('input', { type: 'range', min: lo, max: hi, step: st, id: 's-' + k }), r = el('div', { className: 'sl' }, el('label', { htmlFor: 's-' + k, textContent: n }), i, el('output')); r.def = d; i.oninput = () => { const v = lg ? +(2 ** +i.value).toFixed(3) : +i.value; r.children[2].textContent = v >= 10 || Number.isInteger(v) ? String(v) : v.toFixed(2); }; i.onchange = () => { op('p', k, lg ? +(2 ** +i.value).toFixed(3) : +i.value); sync(); }; return r; }));
+  $('events').append(...EVENTS.map(([k, n, t]) => el('button', { textContent: n, title: t, onclick: () => { op('e', k); say(`${n}：${t}`); } })));
+  $('scenes').append(...SCENES.map(s => el('button', { className: 'scene', onclick: () => { begin({ seed: +$('seed').value || 1, params: s.p, founders: s.f }, s.warm || 0, s.find); tab = 'one'; near = true; show(); ui(); scrollTo(0, 0); } }, s.name, el('small', { textContent: s.note }))));
+  for (const i of ['nu', 'nk']) $(i).oninput = () => { $(i).nextElementSibling.textContent = $(i).value; }; $('dice').onclick = () => { $('seed').value = Math.floor(Math.random() * 1e6); };
+  $('start').onclick = () => { const f = []; if (+$('nu').value) f.push({ kind: 0, n: +$('nu').value }); if (+$('nk').value) f.push({ kind: 1, n: +$('nk').value, mode: { graze: true } }); if (!f.length) return say('生き物が1個体もいない'); const p = {}; for (const [k] of SLIDERS) { const s = W.spells.find(x => (x.name === 'murk' && k === 'clarity') || (x.name === 'famine' && k === 'influx')), v = s ? s.keep : W.P[k]; if (v !== WORLD[k]) p[k] = v; } if ($('win').checked) p.caveWindow = true; begin({ seed: Math.abs(+$('seed').value | 0), params: p, founders: f }); say('新しい海を始めた'); };
+  $('mk').onclick = () => { $('rec').value = pack({ ...rec, log: rec.log.slice(0, at) }); }; $('cp').onclick = () => { if (!$('rec').value) $('mk').onclick(); $('rec').select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* 手でコピーできる */ } say(ok ? 'コピーした' : '欄を選択した。Ctrl+C でコピーできる'); };
+  $('go').onclick = () => { let r; try { r = unpack($('rec').value); } catch (e) { return say('再現票として読めなかった'); } begin(r); say(`シード ${r.seed} の海を最初からたどる（書き出した時点は ${(r.end || 0).toLocaleString()}刻）`); };
+  addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key; if (k === ' ') { if (e.target.tagName === 'BUTTON') return; e.preventDefault(); $('play').click(); } else if (k === 'ArrowRight') $('step').click(); else if ('1234'.includes(k)) setSpeed([4, 32, 256, 0][k - 1]); else if (k === 'z' || k === 'Z') $('near').click(); else if ((k === 'n' || k === 'N') && W.agents.length) choose(W.agents[(W.agents.indexOf(sel) + 1) % W.agents.length]); });
+
+  U.app = { get W() { return W; }, get sel() { return sel; }, get info() { return info; }, get snap() { return snap; }, get rec() { return rec; }, get SP() { return SP; }, get rate() { return rate; }, get tl() { return tl; }, tick, begin, pick, choose, pack, unpack, op, set playing(v) { playing = v; ui(); } };
+  setTimeout(() => { begin({ seed: 20261, params: {}, founders: [{ kind: 0, n: 80, genes: [0.4, 1, 1.6, -1.5], sd: 0.6 }] }, 320, 'story'); ui(); requestAnimationFrame(t => { prev = cntAt = t; frame(t); }); }, 30);
+})(globalThis.Utsushi);
+</script></body></html>

@@ -1,0 +1,33 @@
+---
+import WorkPage from '../components/works/WorkPage.astro';
+import cover from '../components/works/utsushi.jpg';
+---
+
+<WorkPage
+  title="The Sea of Utsushi"
+  titleJa="うつしの海"
+  lead="Two views of one sea: the real one, and the one a small creature believes in."
+  href="/utsushi/sea.html"
+  action="Open the sea"
+  note="Runs in your browser. Starts moving as soon as it opens; there's no sound."
+  image={cover}
+  alt="Glowing creatures in a dark sea on the left; on the right, a half-developed blueprint of the same place"
+>
+  <p>
+    The creatures here can't see the whole sea. Each one carries its own map of it, and acts on the map. Pick a
+    creature in the real sea, and the other view switches to what that one believes.
+  </p>
+  <p>
+    The map is drawn like a blueprint. Places it has seen turn blue, and places it has forgotten fade back to white
+    paper. White dashed lines mark where it's wrong.
+  </p>
+  <h2>Things to look for</h2>
+  <ul>
+    <li>A creature hiding from a danger that isn't there.</li>
+    <li>One that stays in its cave and goes hungry, with food just outside.</li>
+    <li>Bodies changing over the generations: eyes, shells and arms are all inherited.</li>
+  </ul>
+  <p>
+    <em>Utsushi</em> can mean a copy. It's what these creatures are called, and what each of them carries around.
+  </p>
+</WorkPage>
