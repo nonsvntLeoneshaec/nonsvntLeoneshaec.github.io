@@ -1,0 +1,471 @@
+---
+/** The instrument on /marbles/. Owned by Claude, like src/components/hero/. Keep the data-* hooks. */
+import { EVERY } from './tune-link';
+import { SONGS } from './songs';
+import { MOODS } from './marble-sound';
+
+const voices = ['Glass', 'Wood', 'String', 'Bell'];
+---
+
+<section class="rack" aria-label="Marble instrument" data-marbles data-mode="title" data-found="">
+  <div class="rack__stage">
+    <canvas
+      class="rack__view"
+      tabindex="0"
+      aria-label="A board where marbles fall. Draw lines for them to land on. With the keyboard: N adds a line, comma and period choose one, arrows move it, Shift and arrows turn it, Delete removes it."
+      data-view></canvas>
+
+    <p class="rack__caption" aria-live="polite" data-caption></p>
+
+    <div class="rack__title">
+      <p class="rack__pitch rack__fresh">Draw a line.<br />Let a marble find it.</p>
+      <p class="rack__pitch rack__sent">There’s a tune in this link.</p>
+      <p class="rack__broken" data-broken hidden>The tune in this link got lost on the way. Ask for it again, or make one.</p>
+      <div class="rack__row">
+        <button type="button" class="rack__main" data-start>
+          <span class="rack__fresh">Start with sound</span>
+          <span class="rack__sent">Listen</span>
+        </button>
+        <button type="button" data-quiet>Without sound</button>
+      </div>
+    </div>
+
+    <div class="rack__menu" role="group" aria-label="This line" data-menu-bar hidden>
+      <button type="button" data-remove>Take it away</button>
+    </div>
+    <div class="rack__menu" role="group" aria-label="These marbles" data-menu-hopper hidden>
+      <p id="marble-every">Beats between marbles</p>
+      <div class="rack__row" role="group" aria-labelledby="marble-every">
+        {EVERY.map((n) => <button type="button" aria-pressed="false" aria-label={`${n} beats`} data-every={n}>{n}</button>)}
+      </div>
+      <p id="marble-voice">It sounds like</p>
+      <div class="rack__row" role="group" aria-labelledby="marble-voice">
+        {voices.map((name, i) => <button type="button" aria-pressed="false" data-voice={i}>{name}</button>)}
+      </div>
+      <div class="rack__row" data-drop><button type="button" data-remove>Take these marbles away</button></div>
+    </div>
+
+    <div class="rack__panel" role="group" aria-label="Songs" data-panel="songs" hidden>
+      <p class="rack__head">One marble plays a whole song</p>
+      <ul class="rack__songs">
+        {SONGS.map((s, i) => (
+          <li>
+            <button type="button" data-song={i} style={`--c: var(--hero-${[5, 4, 1, 3][i]})`}>
+              <strong>{s.title}</strong>
+              <span>{s.by}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="rack__panel" role="group" aria-label="Send this tune" data-panel="send" hidden>
+      <p class="rack__head">Your tune fits in a link</p>
+      <div class="rack__link">
+        <input type="text" readonly aria-label="Link to this tune" data-link />
+        <button type="button" class="rack__main" data-copy>Copy the link</button>
+      </div>
+      <p class="rack__small">Whoever opens it hears exactly this, and can change it. The link holds lines and marbles, no words.</p>
+    </div>
+
+    <button type="button" class="rack__sound" aria-pressed="false" data-sound>Sound off</button>
+  </div>
+
+  <div class="rack__bar rack__bar--board" role="group" aria-label="Tools">
+    <button type="button" class="rack__main" data-surprise>Surprise me</button>
+    <button type="button" data-add>Add marbles</button>
+    <select aria-label="Mood" data-mood>
+      {MOODS.map((m, i) => <option value={i}>{m.name}</option>)}
+    </select>
+    <button type="button" aria-pressed="true" data-strict>On the beat</button>
+    <button type="button" disabled data-undo>Undo</button>
+    <button type="button" disabled data-clear>Clear</button>
+    <span class="rack__gap"></span>
+    <button type="button" aria-expanded="false" data-open="songs">Songs</button>
+    <button type="button" aria-expanded="false" disabled data-send data-open="send">Send it</button>
+  </div>
+
+  <div class="rack__bar rack__bar--song" role="group" aria-label="Song">
+    <p class="rack__now"><strong data-name></strong> <span data-by></span></p>
+    <button type="button" class="rack__main" data-another>Drop another marble</button>
+    <button type="button" data-again>From the top</button>
+    <button type="button" aria-expanded="false" data-open="songs">Songs</button>
+    <button type="button" data-back>Back to drawing</button>
+  </div>
+
+  <div class="rack__bar rack__bar--title" role="group" aria-label="Songs">
+    <button type="button" aria-expanded="false" data-open="songs">Or watch one marble play a whole song</button>
+  </div>
+</section>
+
+<script>
+  import { setupMarbles } from './marble-game';
+
+  const root = document.querySelector<HTMLElement>('[data-marbles]');
+  if (root) setupMarbles(root);
+</script>
+
+<style>
+  .rack {
+    display: flex;
+    flex-direction: column;
+    height: min(84vh, 50rem);
+    min-height: 36rem;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    scroll-margin-top: 5.25rem;
+  }
+
+  .rack [hidden] {
+    display: none;
+  }
+
+  .rack__stage {
+    position: relative;
+    isolation: isolate;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .rack__view {
+    display: block;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .rack[data-mode='board'] .rack__view {
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  .rack__view:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .rack__title {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--space-5);
+    padding: var(--space-8);
+    background: linear-gradient(100deg, color-mix(in srgb, var(--color-bg) 92%, transparent) 30%, transparent 78%);
+  }
+
+  .rack__pitch {
+    font-size: clamp(var(--text-2xl), 5vw, 3.25rem);
+    font-weight: 850;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .rack__broken {
+    max-width: 26rem;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-sm);
+    border-left: 4px solid var(--hero-3);
+    background-color: color-mix(in srgb, var(--hero-3) 16%, var(--color-bg));
+  }
+
+  .rack__caption {
+    position: absolute;
+    inset: var(--space-3) var(--space-5) auto;
+    width: fit-content;
+    max-width: min(36rem, calc(100% - 15rem));
+    margin-inline: auto;
+    padding: var(--space-1) var(--space-4);
+    border-radius: var(--radius-lg);
+    background-color: color-mix(in srgb, var(--color-bg) 88%, transparent);
+    font-weight: 700;
+    line-height: var(--leading-snug);
+    text-align: center;
+    text-wrap: balance;
+    pointer-events: none;
+  }
+
+  .rack__caption:empty {
+    display: none;
+  }
+
+  .rack button,
+  .rack select {
+    padding: var(--space-2) var(--space-4);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    line-height: var(--leading-snug);
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    cursor: pointer;
+  }
+
+  .rack button:hover:not(:disabled),
+  .rack select:hover {
+    border-color: var(--color-accent);
+  }
+
+  .rack button[aria-pressed='true'] {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+    background-color: color-mix(in srgb, var(--color-accent) 10%, var(--color-bg));
+  }
+
+  .rack .rack__main {
+    color: var(--color-accent-contrast);
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .rack .rack__main:hover:not(:disabled) {
+    background-color: var(--color-accent-hover);
+  }
+
+  .rack button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .rack .rack__sound {
+    position: absolute;
+    right: var(--space-3);
+    top: var(--space-3);
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--text-xs);
+  }
+
+  .rack__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .rack__title .rack__row button {
+    padding: var(--space-3) var(--space-6);
+    font-size: var(--text-base);
+  }
+
+  .rack__menu {
+    position: absolute;
+    width: max-content;
+    max-width: calc(100% - 1rem);
+    padding: var(--space-3);
+    font-size: var(--text-sm);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-bg);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .rack__menu p {
+    margin-bottom: var(--space-1);
+    font-weight: 700;
+  }
+
+  .rack__menu .rack__row + p,
+  .rack__menu .rack__row + .rack__row {
+    margin-top: var(--space-3);
+  }
+
+  .rack__menu [data-every] {
+    min-width: 2.6rem;
+    padding-inline: var(--space-2);
+  }
+
+  .rack__panel {
+    position: absolute;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    width: min(28rem, calc(100% - 2rem));
+    max-height: calc(100% - 2rem);
+    overflow-y: auto;
+    padding: var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-bg);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .rack__panel::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--stripe-height);
+    background: var(--gradient-stripe);
+  }
+
+  .rack[data-mode='title'] .rack__panel {
+    right: auto;
+    left: var(--space-4);
+  }
+
+  .rack__head {
+    margin-bottom: var(--space-3);
+    font-size: var(--text-lg);
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+
+  .rack__songs {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rack .rack__songs button {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-3);
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    text-align: left;
+    border-radius: var(--radius-md);
+    border-left: 6px solid var(--c);
+  }
+
+  .rack .rack__songs button[aria-current='true'] {
+    background-color: color-mix(in srgb, var(--c) 14%, var(--color-bg));
+  }
+
+  .rack__songs strong {
+    font-size: var(--text-base);
+  }
+
+  .rack__songs span,
+  .rack__now span {
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .rack__link {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .rack__link input {
+    flex: 1;
+    min-width: 0;
+    padding: var(--space-2) var(--space-3);
+    font: inherit;
+    font-size: var(--text-sm);
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+  }
+
+  .rack__link button {
+    flex-shrink: 0;
+  }
+
+  .rack__small {
+    margin-top: var(--space-3);
+    font-size: var(--text-xs);
+    line-height: var(--leading-snug);
+    color: var(--color-text-muted);
+  }
+
+  .rack__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .rack__gap {
+    flex: 1;
+  }
+
+  .rack__now {
+    margin-right: auto;
+    line-height: var(--leading-snug);
+  }
+
+  /* what is on screen in each mode */
+  .rack:not([data-mode='title']) :is(.rack__title, .rack__bar--title),
+  .rack:not([data-mode='board']) .rack__bar--board,
+  .rack:not([data-mode='song']) .rack__bar--song,
+  .rack[data-found='yes'] .rack__fresh,
+  .rack:not([data-found='yes']) .rack__sent {
+    display: none;
+  }
+
+  @media (max-width: 40rem) {
+    .rack {
+      height: 86svh;
+      min-height: 34rem;
+    }
+
+    .rack__title {
+      padding: var(--space-5);
+      background: color-mix(in srgb, var(--color-bg) 74%, transparent);
+    }
+
+    .rack__caption {
+      top: 2.9rem;
+      max-width: calc(100% - 1rem);
+      inset-inline: var(--space-2);
+      padding-inline: var(--space-3);
+      font-size: var(--text-sm);
+    }
+
+    .rack__bar {
+      gap: var(--space-1);
+      padding: var(--space-2);
+      justify-content: center;
+    }
+
+    .rack__bar button,
+    .rack__bar select {
+      padding: var(--space-2) var(--space-3);
+      font-size: var(--text-xs);
+    }
+
+    .rack__gap {
+      display: none;
+    }
+
+    .rack__now {
+      width: 100%;
+      margin: 0;
+      text-align: center;
+      font-size: var(--text-sm);
+    }
+
+    .rack__menu .rack__row {
+      gap: var(--space-1);
+    }
+
+    .rack__menu button {
+      padding: var(--space-2) var(--space-3);
+    }
+
+    .rack__panel,
+    .rack[data-mode='title'] .rack__panel {
+      left: var(--space-2);
+      right: var(--space-2);
+      bottom: var(--space-2);
+      width: auto;
+      padding: var(--space-4);
+    }
+
+    .rack__link {
+      flex-direction: column;
+    }
+  }
+</style>

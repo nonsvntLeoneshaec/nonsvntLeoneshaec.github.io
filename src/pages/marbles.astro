@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Prose from '../components/Prose.astro';
+import MarbleStage from '../components/marbles/MarbleStage.astro';
+import { site } from '../site.config';
+
+const description = 'An instrument made of falling marbles. Draw a line where one will land and it rings; send the tune to someone as a link.';
+---
+
+<BaseLayout title={`Music for Falling Marbles — ${site.name}`} description={description}>
+  <div class="container marbles-page">
+    <header class="page-header">
+      <h1 class="page-header__title">Music for Falling Marbles</h1>
+      <p class="page-header__desc">You draw the lines. Gravity plays them.</p>
+    </header>
+
+    <MarbleStage />
+
+    <Prose>
+      <h2>Why it’s hard to play badly</h2>
+      <p>
+        A line’s length sets its note: long is low, short is high, as on a xylophone. But only fifteen notes are allowed,
+        the same five in three octaves, and those five were picked because they get along. That’s why there are five
+        colours. Same colour, same note.
+      </p>
+      <p>
+        The second trick is time. Marbles don’t care about the beat; they land when they land. So the page works out
+        each fall before it happens and moves every landing to the nearest quarter of a beat, letting the marble run a
+        touch fast or slow on the way. You probably won’t see it. Turn off <strong>On the beat</strong> and you’ll hear it.
+      </p>
+
+      <h2>One marble, one song</h2>
+      <p>
+        In the songs, the tune comes first and the tower second. If a marble has to land in exactly half a second, and
+        then again a quarter of a second later, there are only so many places it can be. The page tries one, tilts a line
+        to match, and carries on. When it walks into a dead end it goes back and tries another. It takes less time than
+        reading this sentence.
+      </p>
+      <p>
+        Two of the songs are rounds: the melody fits on top of itself. Drop a second marble
+        into <em>Frère Jacques</em> and it isn’t a mistake, it’s harmony.
+      </p>
+
+      <h2>Things to try</h2>
+      <ul>
+        <li>Build a little cup out of three lines and see how long a marble stays in it.</li>
+        <li>Give one circle 3 beats and another 4. They only meet every twelfth beat.</li>
+        <li>Leave the lines alone and change the mood.</li>
+        <li>Move one early line by a hair and watch everything after it change.</li>
+      </ul>
+
+      <h2>Your tune is the link</h2>
+      <p>
+        Nothing is sent to this site or kept by it. The lines and circles are packed into the part of the address after
+        the #, which browsers don’t pass on to the server. The bounces are worked out again on the other person’s device,
+        in sums that every browser does the same way, so they hear what you heard.
+      </p>
+      <p>
+        Lines, falling balls and notes are an old and happy combination. If you like this one,
+        meet <a href="https://experiments.withgoogle.com/balldroppings">BallDroppings</a> by JT Nimoy, which was doing it
+        long before.
+      </p>
+    </Prose>
+  </div>
+</BaseLayout>
+
+<style>
+  .marbles-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .marbles-page .page-header {
+    padding-block: 0 var(--space-6);
+  }
+
+  .marbles-page .page-header__title {
+    font-size: clamp(var(--text-2xl), 5vw, 2.75rem);
+  }
+</style>
